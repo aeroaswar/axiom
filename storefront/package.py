@@ -15,7 +15,7 @@ chunks=[root/'pages'/(k+'.js') for k in keys if k!='home']
 # Self-contained viewing copy: every page inline and every image or font embedded exactly once.
 html=re.sub(r'<link rel="preload"[^>]*>','',(root/'index.html').read_text())
 css_assets={}
-for name in ['base.css','design.css','editorial-v2.css','stone-v3.css']:
+for name in ['base.css','design.css','editorial-v2.css','stone-v3.css','quiet.css']:
     css=re.sub(r'assets/[a-zA-Z0-9_.-]+\.woff2',lambda m:data_uri(m[0]),(root/name).read_text())
     # Images repeated across rules share one custom property.
     css=re.sub(r'url\(([\'"]?)('+ASSET+r')\1\)',lambda m:'var('+css_assets.setdefault(m[2],'--asset-'+str(len(css_assets)))+')',css)
@@ -35,7 +35,7 @@ for name,code in scripts.items():
 (root/'AXIOM-storefront.html').write_text(html)
 
 # Deployable static package: the served files, page chunks and every asset they reference.
-files=['index.html','base.css','design.css','editorial-v2.css','stone-v3.css','content.js','app.js','design.js','README.md','serve.py']+['pages/'+c.name for c in chunks]
+files=['index.html','base.css','design.css','editorial-v2.css','stone-v3.css','quiet.css','content.js','app.js','design.js','README.md','serve.py']+['pages/'+c.name for c in chunks]
 with zipfile.ZipFile(root/'AXIOM-storefront.zip','w',zipfile.ZIP_DEFLATED) as z:
     for file in files: z.write(root/file,'axiom-storefront/'+file)
     for asset in sorted({a for f in files for a in re.findall(ASSET,(root/f).read_text())}):

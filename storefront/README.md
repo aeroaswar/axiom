@@ -14,15 +14,16 @@ Visit http://127.0.0.1:8765.
 
 ## Design and content
 
-- The homepage hero is light limestone with the product photographs of Retatrutide, MOTS-c and KLOW, each pen resting on stone; each photo opens its product page. Edit them in `home-v2.html`.
-- All 73 shop products use individual stone photographs: 70 research compounds and three devices. The same photographs appear on their product detail pages and applicable collection pages.
+- The genre is Quiet: `design.md` states it, `quiet.css` carries it and `qa/check-quiet.cjs` holds it.
+- The homepage hero is one limestone scene with the Retatrutide pen resting on it (`hero_photo.py`); it opens the product page.
+- All 70 products use individual stone photographs. They are research compounds, held to the price list by `pricelist.py` (70 compounds, 88 lots); the three devices in `data.json` are not shown. The same photographs appear on their product detail pages and applicable collection pages.
 - Compound labels retain the catalogue names and first-variant quantities. VIP was regenerated to correct its spelling.
-- The stone band fades smoothly into charcoal. The footer is plain charcoal with one small wordmark, aligned links and compact spacing.
+- The ground is one continuous light: header, bands and footer are paper and limestone. The footer is compact, with one small wordmark and aligned links.
 - No text is smaller than 11px (`build.py` raises smaller sizes in `base.css` and stops the build if a source stylesheet declares one), and text meets 4.5:1 contrast; on ivory the secondary grey is `#666259`.
 - The storefront is a showcase in English: the catalogue, product pages and the compound guide. There are no prices, basket, plans, accounts, certificates, price list or legal pages. Every product page, phone order bar and compound guide lot opens the order form with that size added; the form sends one WhatsApp message with the whole order. `showcase.py` makes these changes at build time.
 - The demo notice sits in the top ribbon, never over content. On phones, product pages show an order bar with the chosen size until the order box is on screen.
 - The wordmark is the drawing from the supplied reference storefront, not the repository's master path in `../business-proposal/assets/logo/`; see `../DESIGN.md`.
-- Product names, labels and 159 templates are preserved.
+- Product names, labels and 156 templates are preserved.
 - Lean first load: the homepage ships in a 170 KB `content.js`; the other templates load from `pages/` when visited. `base.css` keeps only rules the storefront uses (510 KB → 100 KB) with its two variable fonts as separate preloaded files. The standalone HTML embeds each image once (about 19 MB, from 50 MB).
 - Product cards load a 640px photo where that is sharp enough (phones, laptops) and the full photograph on wide high-density screens; tiles show their stone colour while photos load.
 - `verify_stone.py` checks every product and all pen image markup. The build refuses to silently fall back to missing or rejected stone photographs.
@@ -49,7 +50,7 @@ After adding or changing a product photograph, run `python3 card_photos.py` to m
 ## Checks
 
 ```sh
-node qa/check-hero.cjs     # light hero, three still pens, route remount, no overflow
+node qa/check-hero.cjs     # limestone scene, still, copy clear of the pen, no overflow
 node qa/check-showcase.cjs # every route free of shop wording; WhatsApp links name the chosen size
 ```
 

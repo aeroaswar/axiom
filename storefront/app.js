@@ -108,7 +108,7 @@
     var s = document.createElement('script');
     s.src = 'pages/' + key + '.js?v=' + window.__PAGES_VERSION;
     s.onload = function () { render(); };
-    s.onerror = function () { pageRequests[key] = false; s.remove(); main.removeAttribute('aria-busy'); toast('This page could not load. Check your connection and try again.'); };
+    s.onerror = function () { pageRequests[key] = false; s.remove(); main.removeAttribute('aria-busy'); main.innerHTML = '<section class="band" style="border-top:none"><div class="wrap state" role="alert"><h1>This page did not load.</h1><p>Your order choices are safe. Check your connection, then try again.</p><button type="button" class="btn btn-solid">Try again</button></div></section>'; main.querySelector('.state button').addEventListener('click', function () { render(); }); };
     document.head.appendChild(s);
   }
   function render() {
@@ -336,7 +336,8 @@
   // ---------- shop ----------
   function productsPage(q) {
     var grid = main.querySelector('.pgrid.cards'); if (!grid) return;
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.pcard'));
+    var live = !!grid.__all;
+    var cards = grid.__all || (grid.__all = Array.prototype.slice.call(grid.querySelectorAll('.pcard')));
     var order = cards.slice();
     var needle = (q.q || '').trim().toLowerCase().replace(/\s+/g, ' ');
     // search covers the name, class, pathway, synonyms and abbreviations, SKUs, doses and published lot codes
@@ -372,7 +373,12 @@
     if (!shown.length) {
       if (!none) {
         none = document.createElement('div'); none.className = 'empty'; none.setAttribute('data-demo-none', '');
-        none.innerHTML = '<p class="lead">Nothing matches' + (needle ? ' “' + esc(q.q) + '”' : '') + (q.pathway || q.kind || q.saved ? ' in this selection' : '') + '.</p><div class="acts"><a class="btn" href="#/products">Clear filters</a>' + (needle ? '<a class="tlink" href="#/products' + query({ q: q.q }) + '">Search all products ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a>' : '') + '</div>';
+        none.className = 'empty state';
+        none.innerHTML = q.saved && !needle && !q.pathway
+          ? '<h2>Nothing saved yet.</h2><p>Tap the bookmark on a product to keep it here.</p><a class="btn btn-solid" href="#/products">Browse the catalogue</a>'
+          : needle
+            ? '<h2>Nothing matches “' + esc(q.q) + '”' + (q.pathway || q.saved ? ' here' : '') + '.</h2><p>Check the spelling, or search by abbreviation.</p><a class="btn btn-solid" href="#/products' + (q.pathway || q.saved ? query({ q: q.q }) + '">Search all compounds' : '">Show all compounds') + '</a>'
+            : '<h2>Nothing here yet.</h2><p>No compound matches these filters.</p><a class="btn btn-solid" href="#/products">Show all compounds</a>';
         grid.parentNode.insertBefore(none, grid);
       }
     } else if (none) none.remove();
@@ -385,17 +391,31 @@
     });
     var form = main.querySelector('form.ptool'), input = main.querySelector('#shop-q'), sel = main.querySelector('form.ptool select');
     if (input) {
-      input.value = q.q || ''; input.placeholder = 'Search by name or abbreviation';
+      if (!live) input.value = q.q || ''; input.placeholder = 'Search by name or abbreviation';
       if (!document.getElementById('shop-sugg')) {
         var dl = document.createElement('datalist'); dl.id = 'shop-sugg';
         var seen = {}; DATA.products.forEach(function (p) { [p.name].concat(p.synonyms || []).forEach(function (n) { if (!seen[n]) { seen[n] = 1; var o = document.createElement('option'); o.value = n; dl.appendChild(o); } }); });
         document.body.appendChild(dl);
       }
-      input.setAttribute('list', 'shop-sugg');
+      input.removeAttribute('list');
     }
     if (sel) sel.value = q.sort || 'default';
-    if (form) { form.dataset.demo = '1'; form.addEventListener('submit', function (e) { e.preventDefault(); go('#/products' + query({ kind: q.kind, pathway: q.pathway, saved: q.saved, q: input.value, sort: sel ? sel.value : '' })); }); }
-    if (sel) sel.addEventListener('change', function () { go('#/products' + query({ kind: q.kind, pathway: q.pathway, saved: q.saved, q: input ? input.value : '', sort: sel.value })); });
+    if (form && !live) { form.dataset.demo = '1'; form.addEventListener('submit', function (e) { e.preventDefault(); go('#/products' + query({ kind: q.kind, pathway: q.pathway, saved: q.saved, q: input.value, sort: sel ? sel.value : '' })); }); }
+    if (input && !live) {
+      var typing;
+      input.addEventListener('input', function () {
+        clearTimeout(typing);
+        typing = setTimeout(function () {
+          if (!document.contains(input)) return;
+          var next = { kind: q.kind, pathway: q.pathway, saved: q.saved, sort: q.sort, q: input.value.trim() };
+          history.replaceState(null, '', '#/products' + query(next));
+          window.dispatchEvent(new Event('axiom:hash'));
+          productsPage(next);
+        }, 160);
+      });
+    }
+    if (live) { cardControls(grid); images(grid); }
+    if (sel && !live) sel.addEventListener('change', function () { go('#/products' + query({ kind: q.kind, pathway: q.pathway, saved: q.saved, q: input ? input.value : '', sort: sel.value })); });
     if (q.focus && input) setTimeout(function () { input.focus(); input.scrollIntoView({ block: 'center' }); }, 60);
   }
   function query(o) { var s = Object.keys(o).filter(function (k) { return o[k]; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); return s ? '?' + s : ''; }
@@ -412,11 +432,11 @@
     var how = form.querySelector('.how') ? form.querySelector('.how').outerHTML : '';
     function draw() {
       var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;
-      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
+      var h = '<span class="lab" id="size-label">' + (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
-      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order ' + (p.kind === 'peptide' ? 'href="#/order?add=' + v.sku + '"' : 'target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + p.name + ' (' + v.dose + ').') + '"') + '>' + icon('wa') + ' Order on WhatsApp</a></div>';
-      h += '<p class="note order-help">' + (p.kind === 'peptide' ? 'Opens the order form with this size added. You send the order on WhatsApp.' : 'The message names what you chose. AXIOM confirms the details in the chat.') + '</p>';
+      h += '<p class="order-note">' + esc(v.content || '') + '</p>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order href="#/order?add=' + v.sku + '">' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<p class="note order-help">Opens the order form with this size added. You send the order on WhatsApp.</p>';
       form.innerHTML = h;
     }
     function key() { return st.sku + '|' + st.plan + '|' + st.days + '|' + st.qty; }
@@ -442,7 +462,7 @@
     });
     draw();
     // one strip over the product body: About · Handling · Certificates · Research guide (the guide stays its own page)
-    var body = main.querySelector('.prod-body'); if (!body || body.querySelector('.prod-tabs')) return;
+    var body = main.querySelector('.prod-body'); if (true) return;
     var secs = Array.prototype.slice.call(body.querySelectorAll('.prod-sec[id]')), guide = body.querySelector('a[href*="/compounds/"]');
     var tabs = document.createElement('nav'); tabs.className = 'prod-tabs'; tabs.setAttribute('aria-label', 'On this page');
     tabs.innerHTML = secs.map(function (s) { return '<a href="#' + s.id + '" data-sec="' + s.id + '">' + esc(s.querySelector('h2').textContent.replace('Certificates of Analysis', 'Certificates')) + (s.id === 'coa' ? ' <span class="n">' + (p.coa ? p.coa.length : 0) + '</span>' : '') + '</a>'; }).join('') + (guide ? '<a href="' + guide.getAttribute('href') + '">Research guide ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a>' : '');

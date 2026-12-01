@@ -47,7 +47,7 @@ r=await read('Hello AXIOM, I would like to order:\n1. Retatrutide 50 mg × 2\n2.
 assert.deepEqual(r.items.map(i=>[i.n,i.q,i.p]),[['Retatrutide 50 mg',2,0],['Something Else 5 mg',1,0],['Tirzepatide 30 mg',1,prices['Tirzepatide 30 mg']]]);
 assert.equal(r.client.addr,'Line one\nLine two');
 for(const w of ['isn’t sold as 50 mg','isn’t in the catalogue','no quantity on','No phone in the message','research-use confirmation is missing']) assert.ok(r.warn.some(x=>x.includes(w)),w+' | '+r.warn.join(' | '));
-// Device pages send one line; markup in a name is shown as text.
+// Device pages used to send one line, and such a message still reads; markup in a name is shown as text.
 r=await read('Hello AXIOM, I would like to order Leg Compression System (660 + 850 nm - Pair).');
 assert.deepEqual(r.items.map(i=>[i.n,i.q]),[['Red Light Leg Compression System unit',1]]);
 assert.ok(!r.warn.some(w=>/research-use|quantity/.test(w)),r.warn.join());

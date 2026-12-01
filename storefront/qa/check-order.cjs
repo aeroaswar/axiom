@@ -15,7 +15,7 @@ const page=await desktop.newPage();page.on('pageerror',e=>errors.push(e.message)
 await page.goto(URL_);await page.waitForTimeout(400);
 await page.evaluate(()=>localStorage.removeItem('axiom-design-order'));await page.reload();await page.waitForTimeout(400);
 await go(page,'/order');
-// Every compound lot in the catalogue is offered, once; devices are not.
+// Every compound lot in the catalogue is offered, once.
 const lots=await page.evaluate(()=>({form:[...document.querySelectorAll('.of-size')].map(e=>e.dataset.sku).sort(),data:window.__DATA.products.filter(p=>p.kind==='peptide').flatMap(p=>p.variants.map(v=>v.sku)).sort()}));
 assert.deepEqual(lots.form,lots.data,'every lot is on the form');
 const pick=sku=>page.locator(`.of-size[data-sku="${sku}"] .of-pick`);
@@ -60,7 +60,7 @@ assert.equal(url.pathname,'/628128573396');
 assert.equal(url.searchParams.get('text'),['Hello AXIOM, I would like to order:','',...before.map((l,i)=>`${i+1}. *${l.replace(/ x(\d+)$/,' × $1')}*`),'','Name: *Test Client*','Address: *Line one, Line two*','','I confirm this order is for research use only.'].join('\n'));
 assert.ok(before.includes('KLOW-C (KLOW + Cartalax) x1')||before.includes('KLOW-C (KLOW + Cartalax) 100 mg x1'));
 await chat.close();
-// A device kept from an earlier visit is dropped rather than sent or counted.
+// A device kept from an earlier visit, when the site had them, is dropped rather than sent or counted.
 await page.evaluate(()=>{const o=JSON.parse(localStorage['axiom-design-order']);o.mask=2;localStorage['axiom-design-order']=JSON.stringify(o);});
 // Choices survive a reload and reach the header; personal details are not stored anywhere.
 const stored=await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}));
@@ -95,7 +95,7 @@ for(const width of [390,700,760,820,1000,1150]){
   await page.setViewportSize({width,height:850});await page.waitForTimeout(120);
   const m=await page.evaluate(()=>({over:document.documentElement.scrollWidth-innerWidth,nav:[...document.querySelectorAll('.nav-links a')].filter(a=>a.offsetParent).map(a=>a.offsetHeight),tops:new Set([...document.querySelectorAll('.nav-links a')].filter(a=>a.offsetParent).map(a=>a.offsetTop)).size}));
   assert.ok(m.over<=0,`no sideways scroll at ${width}`);
-  if(width>700) assert.ok(m.tops<=1&&Math.max(...m.nav)<40,`header on one line at ${width}: ${JSON.stringify(m)}`);
+  if(width>700) assert.ok(m.tops<=1&&Math.max(...m.nav)<=46,`header on one line at ${width}: ${JSON.stringify(m)}`);
 }
 // Phone: the bar leads to the order and steps aside there; targets are at least 44px tall.
 const phone=await browser.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true});

@@ -38,8 +38,7 @@ def field(name, label, hint='', kind='text', complete='', area=False, required=F
 
 
 def page(data):
-    # Compounds only: devices order from their own pages.
-    products = [p for p in data['products'] if p['kind'] == 'peptide']
+    products = data['products']
     groups = [(w, [p for p in products if p['pathway'] == w['slug']]) for w in data['pathways']]
     groups = [(w, ps) for w, ps in groups if ps]
     placed = sum(len(ps) for _, ps in groups)

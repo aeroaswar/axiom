@@ -244,9 +244,9 @@ live only in `dosage-guide/src/`, which is never published. Details in `dosage-g
 
 `storefront/` is a static HTML/CSS/JavaScript showcase with hash routing and Python build scripts.
 It needs no Node build. Its pages are warm ivory with charcoal stone sections and bronze accents.
-There are 73 products (70 compounds and three devices), each with its own stone
-photograph, across 159 page templates. The hero shows three product photographs
-on light limestone. It shows the catalogue and the compound guide in
+There are 70 products, all research compounds and the same 88 lots as the price list, each with
+its own stone photograph, across 156 page templates. The hero is one limestone scene
+with a pen resting on it. It shows the catalogue and the compound guide in
 English without prices; every order button opens the order form, which sends one WhatsApp message, and
 on phones an order bar follows each product page.
 

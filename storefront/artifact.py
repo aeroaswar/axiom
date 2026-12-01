@@ -12,7 +12,7 @@ OUT = ROOT / 'artifact'
 SITE = OUT / 'site'
 ASSET = r'assets/[a-zA-Z0-9_.-]+\.(?:jpg|png|webp|woff2)'
 TITLE = '<title>AXIOM Storefront</title>'
-CORE = ['base.css', 'design.css', 'editorial-v2.css', 'stone-v3.css', 'content.js', 'app.js', 'design.js']
+CORE = ['base.css', 'design.css', 'editorial-v2.css', 'stone-v3.css', 'quiet.css', 'content.js', 'app.js', 'design.js']
 # Generated scripts that build their own versioned URLs at runtime.
 UNVERSION = {'app.js': ("pages/' + key + '.js?v=' + window.__PAGES_VERSION", "pages/' + key + '.js'")}
 

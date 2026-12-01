@@ -4,7 +4,7 @@
 const {launch,go,routes}=require('./browser.cjs');
 const assert=require('node:assert/strict');
 const URL=process.env.AXIOM_TEST_URL || 'http://127.0.0.1:8765/#/';
-const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|Jabodetabek|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|price list|sign in|checkout|apparel|\bmerch\b|\bshop\b/i;
+const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|Jabodetabek|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|price list|sign in|checkout|apparel|\bmerch\b|\bshop\b|\bdevices?\b|red.light|leg compression/i;
 const REMOVED=/^#\/(coas|how-to-read-a-coa|price-list|request|sign-in|account|console|process|terms|privacy|legal|merch)(\/|\?|$)/;
 const message=href=>decodeURIComponent(new URL_(href).searchParams.get('text')||'');
 const URL_=globalThis.URL;
@@ -42,9 +42,17 @@ assert.ok(!facts.includes('Verification')&&!facts.includes('Cold chain'),'no ver
 assert.equal(await page.locator('.buy .order-note').textContent(),'Pen');
 assert.ok((await page.locator('#about').innerText()).includes('Supplied as a pen, HPLC/MS verified per lot.'),'supplied as a pen');
 assert.equal(await page.locator('.buy [type=submit], .buy .qty, .buy .opts').count(),0,'no basket controls');
-await go(page,'/products/red-light-therapy-mask');
-// Devices are not on the order form: their button opens the chat and names the device.
-assert.equal(message(await page.locator('.buy [data-order]').getAttribute('href')),'Hello AXIOM, I would like to order Red Light Therapy Mask (Face - LED array).');
+// Compounds only: a device link opens the homepage, and nothing in the catalogue is a device.
+await go(page,'/products/red-light-therapy-mask');await page.waitForTimeout(100);
+assert.equal(await page.evaluate(()=>document.querySelector('#main').dataset.view),'home','device pages are gone');
+assert.ok(await page.evaluate(()=>window.__DATA.products.every(p=>p.kind==='peptide')&&window.__DATA.pathways.every(w=>w.kind==='peptide')),'compounds only');
+// Counts say what the catalogue holds (the build holds it to the price list).
+const n=await page.evaluate(()=>({products:window.__DATA.products.length,lots:window.__DATA.products.reduce((t,p)=>t+p.variants.length,0)}));
+assert.deepEqual(n,{products:70,lots:88});
+assert.equal(await page.locator('.ed-facts strong').first().textContent(),'70');
+await go(page,'/compounds');
+assert.ok((await page.locator('.page-hero').innerText()).toLowerCase().includes('70 compounds · 88 lots'));
+assert.deepEqual(await page.locator('dl.dl dd').allTextContents(),['70','88','9']);
 // Cards open their product page; compound guide lots open the order form by dose, and Ask on WhatsApp names the compound.
 await go(page,'/products');
 assert.equal(await page.locator('.pcard .add a').first().getAttribute('href'),'#/products/retatrutide');

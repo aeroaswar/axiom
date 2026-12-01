@@ -131,3 +131,21 @@
 - Presentation reads Pen instead of "Vial + pen" (facts list, under the sizes, compound guide tables) and "Vial size" reads Pen size; the Verification and Cold chain rows and the "· Cold chain" notes are gone. "Supplied lyophilised in a sealed vial with a reusable injection pen" reads "Supplied as a pen"; the Handling text is unchanged.
 - Devices left the order form (88 lots); their pages open WhatsApp with the device named. The order sheet scrolls above its own footer, so Send no longer covers the Notes field.
 - The invoice builder reads the order form's WhatsApp message (`invoice/axiom-invoice-a4.html`, *WhatsApp order*); `qa/check-invoice.cjs` passes for all 88 lots, and the PDF import gives the same results as before.
+- Devices left the storefront: their three pages, cards, catalogue filter, search suggestions, compound guide section, footer link and the sentences naming them (contact, footer, FAQ, The standard, page description). 159 → 156 templates, 73 → 70 products. `data.json` keeps them for other tools.
+- The catalogue matches the price list row for row: 70 compounds, 88 lots, same names, sizes, prices and categories. `pricelist.py` stops the build on any difference (tested with a changed price, size, name and category and a missing compound). Counts are computed: the homepage read 65 and the compound guide's table 65 compounds · 79 lots; they read 70 and 88.
+
+## Quiet, site-wide — December 1
+
+- The app-genre skill puts the catalogue in the Quiet genre (`design.md`). Audit before: 17 text sizes, five weights including light, bronze on every kicker and number, blur on the Save buttons, hover zoom, and Save, chips, header, footer and text links under 44px.
+- After: 12, 14, 16, 20, 24, 32 and 44px in rem (`typescale.py`) plus display sizes; weights 400 to 700; bronze only on links and the current page; solid Save buttons; press feedback only; every control at least 44px (footer links 32px with a mouse). Decorative numbers are gone; pathways keep the price list's.
+- Empty, error and loading states are designed. A page that fails to load offers Try again. The skip link was 1.1:1 when focused and is now readable. The product photo's black side bars are gone.
+- The hero is one limestone scene (`hero_photo.py`). Copy on it measures at least 5:1 against the pixels behind it at eight widths, and clears the pen at all of them. The "Precision in every detail" line and the bronze "better" are removed.
+- Calm: labels, buttons and navigation in sentence case; pages and photographs arrive with a fade of about 300ms (none under reduced motion); Back returns to the same place; the catalogue shows photograph, name and sizes only, with Save on hover (always on touch); one softer charcoal; the closing band only on reading pages; more room between sections and cards.
+- Known gaps: no dark mode, Inter rather than the skill's Geist, and the category's leaders are not studied yet.
+
+## Calmer: one light, one view — December 1
+
+- Header, closing bands and footer moved from charcoal to paper and limestone; charcoal stays for ink, the primary button and the pens. Display type is smaller and looser, section labels are gone, and sections have more room. Pages fade in over 420ms and photographs over 600ms (neither under reduced motion).
+- Catalogue: three large photographs a row with the class line; results change as you type and the address keeps the search; no suggestion list over the results. Cards and product pages say what is already in the order.
+- Product page: photograph, name, the guide's one-sentence summary, sizes and the order button in one 1440×900 view. Evidence, Half-life and Route join the facts; the tabs are gone.
+- `qa/check-quiet.cjs` covers each. All checks pass on the served site and the standalone file.

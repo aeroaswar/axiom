@@ -1,31 +1,30 @@
 <section class="ed-hero" aria-labelledby="hero-title">
+  <div class="hero-scene">
+  <img class="hero-photo" src="assets/hero-retatrutide.webp" alt="AXIOM Retatrutide 5 mg pen resting on limestone" width="2633" height="1674" fetchpriority="high">
   <div class="wrap ed-stage">
     <div class="ed-copy">
       <p class="ed-label">The AXIOM standard</p>
-      <h1 id="hero-title">Built for <br><span>better</span> <br>research.</h1>
+      <h1 id="hero-title">Built for <br>better <br>research.</h1>
       <p class="ed-description">Documented research materials, backed by chromatography and mass spectrometry. Coded by lot. Delivered cold chain to the door.</p>
       <div class="ed-actions"><a class="btn btn-solid" href="#/products">Explore the catalogue {{arrow}}</a><a class="ed-text-link" href="#/compounds">The compound guide {{arrow}}</a></div>
     </div>
-    <figure class="ed-art hero-art hero-grid" aria-label="The AXIOM research collection: Retatrutide, MOTS-c and KLOW">
-      <a class="hero-tile hero-tile-main" href="#/products/retatrutide"><img src="assets/stone-retatrutide.webp" alt="AXIOM Retatrutide 10 mg pen resting on limestone" width="1254" height="1254" fetchpriority="high"><span>Retatrutide</span></a>
-      <a class="hero-tile" href="#/products/mots-c"><img src="assets/stone-mots-c-640.webp" srcset="assets/stone-mots-c-640.webp 640w, assets/stone-mots-c.webp 1254w" sizes="(max-width: 700px) 34vw, 22vw" alt="AXIOM MOTS-c 10 mg pen resting on limestone" width="640" height="640" loading="eager"><span>MOTS-c</span></a>
-      <a class="hero-tile" href="#/products/klow-bpc-plus-tb-plus-ghk-plus-kpv"><img src="assets/stone-klow-bpc-plus-tb-plus-ghk-plus-kpv-640.webp" srcset="assets/stone-klow-bpc-plus-tb-plus-ghk-plus-kpv-640.webp 640w, assets/stone-klow-bpc-plus-tb-plus-ghk-plus-kpv.webp 1254w" sizes="(max-width: 700px) 34vw, 22vw" alt="AXIOM KLOW 80 mg pen resting on limestone" width="640" height="640" loading="eager"><span>KLOW</span></a>
-    </figure>
+    <a class="ed-art hero-art hero-link" href="#/products/retatrutide" aria-label="Retatrutide, view product"></a>
   </div>
-  <div class="wrap ed-facts"><div><strong>65</strong><span>Research compounds</span></div><div><strong>HPLC / MS</strong><span>Tested &amp; documented</span></div><div><strong>Cold chain</strong><span>Temperature-managed delivery</span></div><div class="ed-precision">Precision<br>in every<br>detail.</div></div>
+  </div>
+  <div class="wrap ed-facts"><div><strong>{{compounds}}</strong><span>Research compounds</span></div><div><strong>HPLC / MS</strong><span>Tested &amp; documented</span></div><div><strong>Cold chain</strong><span>Temperature-managed delivery</span></div></div>
 </section>
 <section class="ed-collection" id="catalog" aria-labelledby="collection-title">
   <div class="wrap">
-    <div class="ed-section-label"><span>01 / The collection</span><span>Research today<br>A better tomorrow</span></div>
+    <div class="ed-section-label"><span>The collection</span><span>Research today<br>A better tomorrow</span></div>
     <div class="ed-heading"><h2 id="collection-title">Research, <br>with a reference.</h2><p>A curated collection of research compounds, each documented by lot and delivered cold chain.</p></div>
-    <div class="ed-filterbar"><div class="ed-filters" role="group" aria-label="Filter featured research compounds"><button type="button" data-home-filter="all" aria-pressed="true">All research</button><button type="button" data-home-filter="metabolic" aria-pressed="false">Metabolic</button><button type="button" data-home-filter="growth-factors" aria-pressed="false">Growth factors</button><button type="button" data-home-filter="tissue-repair" aria-pressed="false">Tissue repair</button><button type="button" data-home-filter="cellular-energy" aria-pressed="false">Cellular energy</button></div><span class="ed-filter-count" aria-live="polite">Showing 4 of 65</span></div>
+    <div class="ed-filterbar"><div class="ed-filters" role="group" aria-label="Filter featured research compounds"><button type="button" data-home-filter="all" aria-pressed="true">All research</button><button type="button" data-home-filter="metabolic" aria-pressed="false">Metabolic</button><button type="button" data-home-filter="growth-factors" aria-pressed="false">Growth factors</button><button type="button" data-home-filter="tissue-repair" aria-pressed="false">Tissue repair</button><button type="button" data-home-filter="cellular-energy" aria-pressed="false">Cellular energy</button></div><span class="ed-filter-count" aria-live="polite">Showing 4 of {{compounds}}</span></div>
     <div class="pgrid cards ed-products">{{products}}</div>
-    <div class="ed-collection-foot"><p>Choose a size and order on WhatsApp, or pick several on the <a href="#/order">order form</a>.</p><a class="ed-text-link" data-home-view-all href="#/products?kind=peptide">View all 70 compounds {{arrow}}</a></div>
+    <div class="ed-collection-foot"><p>Choose a size and order on WhatsApp, or pick several on the <a href="#/order">order form</a>.</p><a class="ed-text-link" data-home-view-all href="#/products?kind=peptide">View all {{compounds}} compounds {{arrow}}</a></div>
   </div>
 </section>
 <section class="stone-manifesto"><img src="assets/stone-light.webp" alt="" loading="lazy" width="1536" height="1024"><div class="wrap"><span aria-hidden="true"></span><h2>A higher <br>standard <br>for research</h2><div class="statement"><p>From sourcing to shipment, every detail is considered. Explore the documentation, care and process behind the AXIOM standard.</p><a class="ed-text-link" href="#/standard">Learn about the standard {{arrow}}</a></div></div></section>
 <section class="ed-standard" id="standard" aria-labelledby="standard-title">
-  <div class="wrap ed-section-label"><span>02 / The standard</span><span>Documented, not promised.</span></div>
-  <div class="wrap ed-standard-grid"><div class="ed-standard-copy"><h2 id="standard-title">One mark. <br>One standard.</h2><p>From the lot code to the cold chain, every detail has a purpose.</p><div class="ed-principles"><a href="#/standard"><span>01</span><div><h3>Traceable by lot.</h3><p>Identity, purity and method, analysed for every lot.</p></div>{{arrow}}</a><a href="#/faq"><span>02</span><div><h3>Protected in transit.</h3><p>Temperature-managed dispatch, tracked to the door.</p></div>{{arrow}}</a><a href="#/products"><span>03</span><div><h3>The same scrutiny.</h3><p>Research materials and recovery under the AXIOM mark.</p></div>{{arrow}}</a></div></div></div>
+  <div class="wrap ed-section-label"><span>The standard</span><span>Documented, not promised.</span></div>
+  <div class="wrap ed-standard-grid"><div class="ed-standard-copy"><h2 id="standard-title">One mark. <br>One standard.</h2><p>From the lot code to the cold chain, every detail has a purpose.</p><div class="ed-principles"><a href="#/standard"><div><h3>Traceable by lot.</h3><p>Identity, purity and method, analysed for every lot.</p></div>{{arrow}}</a><a href="#/faq"><div><h3>Protected in transit.</h3><p>Temperature-managed dispatch, tracked to the door.</p></div>{{arrow}}</a><a href="#/products"><div><h3>The same scrutiny.</h3><p>Research materials and recovery under the AXIOM mark.</p></div>{{arrow}}</a></div></div></div>
 </section>
-<section class="ed-close"><div class="wrap"><p class="ed-label">Your next step</p><div><h2>Start with <br>the standard.</h2><a class="btn btn-solid" href="#/products">View the catalogue {{arrow}}</a></div></div></section>
+<section class="ed-close" aria-label="Next step"><div class="wrap"><p class="ed-label">Your next step</p><div><h2>Start with <br>the standard.</h2><a class="btn btn-solid" href="#/products">View the catalogue {{arrow}}</a></div></div></section>

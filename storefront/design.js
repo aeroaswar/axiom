@@ -12,6 +12,50 @@ document.addEventListener('click', function (event) {
   target.setAttribute('tabindex','-1');
   target.focus({preventScroll:true});
 });
+// Calm browsing: pages and photographs arrive with a short fade, and going back returns to where you were.
+(function () {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var places = {}, here = location.hash, byLink = false, first = true;
+  document.addEventListener('click', function (event) { if (event.target.closest('a[href^="#/"]')) byLink = true; }, true);
+  // What is already in the order, said on its card and product page.
+  function inOrder(main) {
+    var order = {};
+    try { order = JSON.parse(localStorage.getItem('axiom-design-order')) || {}; } catch (e) {}
+    function chosen(slug) {
+      var p = window.__DATA.products.find(function (x) { return x.slug === slug; });
+      return p ? p.variants.filter(function (v) { return order[v.sku] > 0; }) : [];
+    }
+    main.querySelectorAll('.pcard[data-compound]').forEach(function (card) {
+      var place = card.querySelector('.pr'), old = card.querySelector('.in-order');
+      if (old) old.remove();
+      if (place && chosen(card.dataset.compound).length) place.insertAdjacentHTML('beforeend', '<span class="in-order">In your order</span>');
+    });
+    var key = main.dataset.view || '', buy = main.querySelector('.buy');
+    if (!buy || key.indexOf('product-') !== 0) return;
+    var list = chosen(key.slice(8)); if (!list.length) return;
+    var line = document.createElement('p');
+    line.className = 'in-order-line';
+    line.textContent = 'In your order: ' + list.map(function (v) { return v.dose + ' × ' + order[v.sku]; }).join(', ') + '. ';
+    var link = document.createElement('a'); link.href = '#/order'; link.className = 'tlink'; link.textContent = 'See your order';
+    line.appendChild(link); buy.appendChild(line);
+  }
+  window.addEventListener('axiom:hash', function () { here = location.hash; });
+  window.addEventListener('scroll', function () { if (location.hash === here) places[here] = window.scrollY; }, {passive: true});
+  window.addEventListener('axiom:route', function () {
+    var main = document.querySelector('#main'), moved = here !== location.hash;
+    here = location.hash;
+    if (moved && !byLink && places[here]) { var y = places[here]; requestAnimationFrame(function () { window.scrollTo(0, y); }); }
+    if (moved && !first && main.animate && !still.matches) main.animate([{opacity: 0}, {opacity: 1}], {duration: 420, easing: 'cubic-bezier(.2,.6,.2,1)'});
+    byLink = false; first = false;
+    var arrived = main; setTimeout(function () { inOrder(arrived); });
+    if (still.matches) return;
+    main.querySelectorAll('img').forEach(function (img) {
+      if (img.complete || !img.animate) return;
+      img.addEventListener('load', function () { img.animate([{opacity: 0}, {opacity: 1}], {duration: 600, easing: 'ease-out'}); }, {once: true});
+    });
+  });
+})();
+
 window.addEventListener('axiom:route', function (event) {
   var path = event.detail.path;
   document.querySelectorAll('.nav-links a').forEach(function (a) {
@@ -22,7 +66,8 @@ window.addEventListener('axiom:route', function (event) {
   var title = document.querySelector('#main h1');
   document.title = (path === '/' ? 'Built for better research.' : title ? title.textContent.trim() : 'The AXIOM standard') + ' — AXIOM';
   document.querySelector('#main').dataset.view = event.detail.key;
-  if (event.detail.key !== 'home') {
+  // The closing band stays off the pages where people choose, so nothing competes with the choice.
+  if (/^(compounds|standard|faq|contact)$/.test(event.detail.key)) {
     var main = document.querySelector('#main');
     var stoneEnd = document.createElement('section');
     stoneEnd.className = 'stone-page-end';

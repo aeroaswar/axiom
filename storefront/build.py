@@ -4,11 +4,16 @@ import json, re, base64, hashlib
 import showcase
 import guide
 import order_form
+import pricelist
+import typescale
 
 ROOT = Path(__file__).resolve().parent
 source = (ROOT / 'reference.html').read_text()
 pages = json.loads((ROOT / 'pages.json').read_text())
-data = json.loads((ROOT / 'data.json').read_text())
+source_data = json.loads((ROOT / 'data.json').read_text())
+data = showcase.catalogue(source_data)
+pricelist.check(data)
+showcase.drop_devices(pages, source_data)
 images = json.loads((ROOT / 'img.json').read_text())
 stone_quality = json.loads((ROOT / 'stone-quality.json').read_text())
 missing_stone = [p['slug'] for p in data['products']
@@ -37,7 +42,7 @@ loader = '''  var pageRequests = {};
     var s = document.createElement('script');
     s.src = 'pages/' + key + '.js?v=' + window.__PAGES_VERSION;
     s.onload = function () { render(); };
-    s.onerror = function () { pageRequests[key] = false; s.remove(); main.removeAttribute('aria-busy'); toast('This page could not load. Check your connection and try again.'); };
+    s.onerror = function () { pageRequests[key] = false; s.remove(); main.removeAttribute('aria-busy'); main.innerHTML = '<section class="band" style="border-top:none"><div class="wrap state" role="alert"><h1>This page did not load.</h1><p>Your order choices are safe. Check your connection, then try again.</p><button type="button" class="btn btn-solid">Try again</button></div></section>'; main.querySelector('.state button').addEventListener('click', function () { render(); }); };
     document.head.appendChild(s);
   }
   function render() {'''
@@ -162,19 +167,9 @@ for i, product in enumerate(research):
     card = card.replace('<article ', '<article '+attributes+' ', 1)
     card = card.replace('decoding="async"', 'decoding="async" loading="lazy"')
     home_cards.append(card)
-pages['home'] = (ROOT/'home-v2.html').read_text().replace('{{products}}',''.join(home_cards)).replace('{{arrow}}',arrow)
+pages['home'] = (ROOT/'home-v2.html').read_text().replace('{{products}}',''.join(home_cards)).replace('{{arrow}}',arrow).replace('{{compounds}}',str(len(research)))
 
-# Replace device placeholders with their matching stone photographs.
-devices = {p['slug']:p['name'] for p in data['products'] if p['kind']=='device' and (ROOT/'assets'/('stone-'+p['slug']+'.webp')).exists()}
 for key, markup in pages.items():
-    for slug, name in devices.items():
-        photo = f'<img class="merch-photo stone-photo" src="assets/stone-{slug}.webp" alt="AXIOM {name}" loading="lazy" width="1024" height="1024">'
-        pattern = r'(<a[^>]+href="#/products/'+slug+r'"[^>]*>)<span class="vial-tile card".*?</span>'
-        markup = re.sub(pattern, lambda m: m[1]+photo, markup, flags=re.S)
-        markup = re.sub(r'(<a href="#/products/'+slug+r'">)<svg.*?</svg>', lambda m: m[1]+photo, markup, flags=re.S)
-        if key == 'product-'+slug:
-            markup = re.sub(r'<span class="vial-tile [^"]*".*?</span>', photo, markup, flags=re.S)
-            markup = markup.replace('class="prod-fig" aria-hidden="true"', 'class="prod-fig"')
     # React server-action fields are inert leftovers in this standalone client demo.
     markup = re.sub(r'<input[^>]*name="\$ACTION[^>]*>', '', markup)
     markup = re.sub(r'action="javascript:[^"]*"', 'action=""', markup)
@@ -238,7 +233,7 @@ body = source[source.index('<svg width="0"'):source.index('<script src=')]
 nav = '<div class="nav-links" id="site-links"><a href="#/products">Catalogue</a><a href="#/standard">The standard</a><a href="#/compounds">Compound guide</a><a href="#/order">Order form<span class="of-count" data-order-count></span></a><a href="#/contact">Contact</a></div>'
 body = re.sub(r'<div class="nav-links" id="site-links">.*?</div>',nav,body,count=1,flags=re.S)
 # A showcase: no basket or account in the header, and the footer lists only the pages the site still has.
-footer_shop = '<div><h4>Catalogue</h4><ul><li><a href="#/products">All products</a></li><li><a href="#/products?kind=device">Devices</a></li><li><a href="#/order">Order form</a></li><li><a href="#/products?saved=1">Saved</a></li></ul></div>'
+footer_shop = '<div><h4>Catalogue</h4><ul><li><a href="#/products">All products</a></li><li><a href="#/order">Order form</a></li><li><a href="#/products?saved=1">Saved</a></li></ul></div>'
 footer_standard = '<div><h4>The standard</h4><ul><li><a href="#/compounds">Compound guide</a></li><li><a href="#/standard">The standard</a></li><li><a href="#/faq">FAQ</a></li></ul></div>'
 footer_contact = '<div><h4>Contact</h4><ul><li><a href="#/contact">Contact</a></li><li><a href="https://wa.me/628128573396">WhatsApp</a></li></ul></div>'
 for pattern, new in [(r'<a class="nav-ic" aria-label="Basket".*?</a>', ''),
@@ -246,7 +241,7 @@ for pattern, new in [(r'<a class="nav-ic" aria-label="Basket".*?</a>', ''),
                      (r'<div><h4>Shop</h4><ul>.*?</ul></div>', footer_shop),
                      (r'<div><h4>The standard</h4><ul>.*?</ul></div>', footer_standard),
                      (r'<div><h4>Legal</h4><ul>.*?</ul></div>', footer_contact),
-                     (r'recovery, wellness and apparel under one standard', 'recovery and wellness under one standard'),
+                     (r'clinical red-light therapy, recovery, wellness and apparel under one standard', 'recovery and wellness under one standard'),
                      (r' Prices in IDR\.', '')]:
     body, n = re.subn(pattern, new, body, count=1, flags=re.S)
     if n != 1: raise SystemExit('Reference header or footer changed; update the showcase edit: ' + pattern)
@@ -257,21 +252,23 @@ body = re.sub(r'(<div class="ribbon">.*?)</div>', lambda m: m[1] + '<span class=
 showcase.check_links(pages, [('header and footer', body)])
 # The reference styles carry their fonts inline and many unused rules; keep what the storefront renders.
 corpus = '\n'.join([body, app, (ROOT/'design.js').read_text(), *pages.values()])
-base_css = floor_type(purge_css(extract_fonts(styles), corpus))
+base_css = typescale.snap(floor_type(purge_css(extract_fonts(styles), corpus)))
 (ROOT / 'base.css').write_text(base_css)
-for sheet in ['design.css', 'editorial-v2.css', 'stone-v3.css']:
+for sheet in ['design.css', 'editorial-v2.css', 'stone-v3.css', 'quiet.css']:
+    if typescale.off_scale((ROOT / sheet).read_text()):
+        raise SystemExit(f'{sheet} sets text off the type scale (typescale.py): ' + ', '.join(typescale.off_scale((ROOT / sheet).read_text())[:5]))
     if small_sizes((ROOT / sheet).read_text()):
         raise SystemExit(f'{sheet} sets text below {TYPE_FLOOR}px: ' + ', '.join(small_sizes((ROOT / sheet).read_text())[:5]))
 fonts = ''.join(f'<link rel="preload" href="{f}" as="font" type="font/woff2" crossorigin>' for f in dict.fromkeys(re.findall(r'assets/font-\w+\.woff2', base_css)))
 # Keep one small wordmark in the footer; no oversized duplicate.
 html = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AXIOM — research compounds and therapy devices. Explore the catalogue, the compound guide and the standard behind every lot.">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0b0a">
+<meta name="description" content="AXIOM — research compounds. Explore the catalogue, the compound guide and the standard behind every lot.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#efeee8">
 <title>AXIOM — Built for better research.</title><link rel="icon" href="data:,">'''+fonts+'''
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="editorial-v2.css"><link rel="stylesheet" href="stone-v3.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="editorial-v2.css"><link rel="stylesheet" href="stone-v3.css"><link rel="stylesheet" href="quiet.css">
 </head><body>'''+body+'''<script src="content.js"></script><script src="design.js"></script><script src="app.js"></script></body></html>'''
-for asset in ['base.css','design.css','editorial-v2.css','stone-v3.css','content.js','design.js','app.js']:
+for asset in ['base.css','design.css','editorial-v2.css','stone-v3.css','quiet.css','content.js','design.js','app.js']:
     version=hashlib.sha256((ROOT/asset).read_bytes()).hexdigest()[:10]
     html=html.replace('"'+asset+'"','"'+asset+'?v='+version+'"')
 (ROOT / 'index.html').write_text(html)

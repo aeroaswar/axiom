@@ -139,6 +139,7 @@ def compound_page(markup, p, f, where):
 def product_page(markup, p, f, where):
     markup = class_line(markup, p['cls'], f['cls'], where)
     markup = summary(markup, p['name'], f, where)
+    markup = must_sub(r'(<dt>Compound class</dt><dd>[^<]*</dd></div>)', lambda m: m[1] + row('Evidence', f['evidence']) + row('Half-life', f['half_life']) + row('Route', f['route']), markup, where)
     return storage(markup, f, where)
 
 
@@ -160,5 +161,5 @@ def apply(pages, data):
             key = prefix + p['slug']
             if key in pages: pages[key] = edit(pages[key], p, f, key)
         for key in pages:
-            pages[key] = cards(pages[key], p['slug'], p['cls'], f['cls'])
+            pages[key] = cards(pages[key], p['slug'], p['cls'] or p.get('pathway_name'), f['cls'])
     return {**data, 'products': [{**p, 'cls': facts[p['slug']]['cls']} if p['slug'] in facts else p for p in data['products']]}

@@ -6,6 +6,7 @@ from PIL import Image
 
 root = Path(__file__).resolve().parent
 products = json.loads((root / 'data.json').read_text())['products']
+products = [p for p in products if p['kind'] == 'peptide']  # the storefront carries compounds only
 code = (root / 'content.js').read_text()
 pages = json.loads(code.split('window.__PAGES=', 1)[1].split(';\nwindow.', 1)[0])
 keys = json.loads(code.split('window.__PAGE_KEYS=', 1)[1].split(';\nwindow.', 1)[0])
@@ -45,15 +46,11 @@ for product in products:
     if 'stone-photo' not in card:
         errors.append(f'{slug}: catalogue card does not use stone styling')
     detail = pages.get('product-' + slug, '')
-    if product['kind'] == 'peptide':
-        for width in [400, 800]:
-            if images.get(f'{slug}-{width}') != expected:
-                errors.append(f'{slug}: {width}px image points to the old photograph')
-        if 'stone-photo' not in detail:
-            errors.append(f'{slug}: detail page does not use stone styling')
-    else:
-        if expected not in card or expected not in detail:
-            errors.append(f'{slug}: photo not connected to catalogue and detail page')
+    for width in [400, 800]:
+        if images.get(f'{slug}-{width}') != expected:
+            errors.append(f'{slug}: {width}px image points to the old photograph')
+    if 'stone-photo' not in detail:
+        errors.append(f'{slug}: detail page does not use stone styling')
 if len(cards) != len(products):
     errors.append(f'Catalogue has {len(cards)} cards for {len(products)} products')
 for route, markup in pages.items():

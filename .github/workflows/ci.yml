@@ -67,9 +67,11 @@ jobs:
           node qa/check-showcase.cjs
           node qa/check-order.cjs
           node qa/check-invoice.cjs
+          node qa/check-quiet.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-hero.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-showcase.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-order.cjs
+          AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-quiet.cjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright-report, path: playwright-report, retention-days: 7 }

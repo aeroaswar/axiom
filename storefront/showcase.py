@@ -35,13 +35,59 @@ def must_sub(pattern, repl, text, where='', flags=re.S):
 
 # ---------- ordering ----------
 FORM_HELP = 'Opens the order form with this size added. You send the order on WhatsApp.'
-CHAT_HELP = 'The message names what you chose. AXIOM confirms the details in the chat.'
+
+
+# Devices stay in data.json for other tools; the storefront carries compounds only.
+NOT_CARRIED = re.compile(r'\bdevices\b|red.light|leg compression|therapy (?:device|hardware)', re.I)
+
+
+def catalogue(data):
+    """The products and pathways the storefront carries: research compounds."""
+    return {**data, 'products': [p for p in data['products'] if p['kind'] == 'peptide'],
+            'pathways': [w for w in data['pathways'] if w['kind'] == 'peptide']}
+
+
+def drop_devices(pages, source):
+    """Remove the device pages, cards, search suggestions and links, and the sentences that name devices."""
+    devices = [p for p in source['products'] if p['kind'] != 'peptide']
+    for p in devices:
+        if pages.pop('product-' + p['slug'], None) is None: raise SystemExit(f'No template for {p["slug"]}')
+        pages.pop('compound-' + p['slug'], None)
+        pages['products'] = must(pages['products'], f'<option value="{p["name"]}"></option>', '', 1, 'products')
+    slugs = '|'.join(re.escape(p['slug']) for p in devices)
+    for key in pages:
+        pages[key] = re.sub(rf'<article\b[^>]*data-compound="(?:{slugs})".*?</article>', '', pages[key], flags=re.S)
+    s = pages['products']
+    s = must(s, '<a class="chip" href="#/products?kind=device">Devices</a>', '', 1, 'products')
+    pages['products'] = must(s, 'Research compounds and therapy devices.', 'Research compounds.', 1, 'products')
+    pages['compounds'] = must_sub(r'<section class="band"><div class="wrap"><span class="kicker">Therapy</span>.*?</section>', '', pages['compounds'], 'compounds')
+    pages['contact'] = must(pages['contact'], 'clinical red-light therapy, ', '', 1, 'contact')
+    s = must_sub(r'<div class="stmt"><span class="idx mono-n">05</span><div><h3>Clinical-grade devices</h3>.*?</div></div>', '', pages['standard'], 'standard')
+    pages['standard'] = must(s, 'One team answers handling and device questions', 'One team answers handling questions', 1, 'standard')
+    s = must(pages['faq'], '</span>Which products are consumer products?', '</span>Are any products consumer products?', 1, 'faq')
+    pages['faq'] = must(s, '<p class="ans">Therapy devices are ordinary consumer products. Peptides are', '<p class="ans">No. Peptides are', 1, 'faq')
+
+
+def count_lots(pages, data):
+    """The compound guide's counts come from the catalogue, so they follow the price list."""
+    compounds, lots = len(data['products']), sum(len(p['variants']) for p in data['products'])
+    s = must_sub(r'\d+ compounds · \d+ lots', f'{compounds} compounds · {lots} lots', pages['compounds'], 'compounds')
+    for label, n in [('Compounds', compounds), ('Lots', lots), ('Research pathways', len(data['pathways']))]:
+        s = must_sub(rf'(<dt>{label}</dt><dd>)\d+(</dd>)', lambda m: f'{m[1]}{n}{m[2]}', s, 'compounds')
+    for w in data['pathways']:
+        inside = [p for p in data['products'] if p['pathway'] == w['slug']]
+        n = sum(len(p['variants']) for p in inside)
+        s = must_sub(rf'(href="#/compounds/{w["slug"]}">(?:(?!</a>).)*<span class="mono-n">)\d+ lots?(</span>)', lambda m: f'{m[1]}{n} lot{"" if n == 1 else "s"}{m[2]}', s, 'compounds ' + w['slug'])
+        key = 'pathway-' + w['slug']
+        pages[key] = must_sub(r'\d+ compounds · \d+ lots', f'{len(inside)} compounds · {n} lots', pages[key], key)
+        for p in inside:
+            if f'#/compounds/{w["slug"]}/{p["slug"]}"' not in pages[key]: raise SystemExit(f'{key} does not list {p["name"]}')
+    pages['compounds'] = s
 
 
 def order_subject(product, variant):
-    """The words a WhatsApp order names: a peptide by its dose, a device by its option in brackets."""
-    if not variant or not variant.get('dose'): return product['name']
-    return product['name'] + (' ' + variant['dose'] if product['kind'] == 'peptide' else ' (' + variant['dose'] + ')')
+    """The words a WhatsApp order names: the compound and its size."""
+    return product['name'] + (' ' + variant['dose'] if variant else '')
 
 
 def order_link(whatsapp, product, variant):
@@ -58,43 +104,76 @@ def form_link(variant):
     return f'#/order?add={variant["sku"]}'
 
 
-def order_button(whatsapp, product, variant):
-    """Compounds order through the form. Devices are not on it, so theirs opens the chat with the device named."""
-    href = form_link(variant) + '"' if product['kind'] == 'peptide' else order_link(whatsapp, product, variant) + '" target="_blank" rel="noopener"'
-    return f'<a class="btn btn-solid" data-order href="{href}>{WA_ICON} Order on WhatsApp</a>'
+def order_button(variant):
+    return f'<a class="btn btn-solid" data-order href="{form_link(variant)}">{WA_ICON} Order on WhatsApp</a>'
 
 
-def order_box(whatsapp, product):
+def order_box(product):
     """The product page's order box before app.js takes over: the same markup its draw() produces."""
     variants, first = product['variants'], product['variants'][0]
-    label = ('Bottle size' if first['content'] == 'Nasal spray' else 'Pen size') if product['kind'] == 'peptide' else 'Option'
+    label = 'Bottle size' if first['content'] == 'Nasal spray' else 'Pen size'
     sizes = ''.join(f'<button type="button" role="radio" data-sku="{v["sku"]}" aria-checked="{"true" if v is first else "false"}" '
                     f'class="size{" on" if v is first else ""}"><span class="d">{v["dose"]}</span></button>' for v in variants)
     return (f'<form class="buy-form" aria-label="Order"><span class="lab" id="size-label">{label}</span>'
             f'<div class="sizes" role="radiogroup" aria-labelledby="size-label">{sizes}</div>'
-            + (f'<p class="order-note">{presentation(first["content"])}</p>' if product['kind'] == 'peptide' else '<p class="order-note"></p>') +
-            f'<div class="buy-foot">{order_button(whatsapp, product, first)}</div>'
-            f'<p class="note order-help">{FORM_HELP if product["kind"] == "peptide" else CHAT_HELP}</p></form>')
+            f'<p class="order-note">{presentation(first["content"])}</p>'
+            f'<div class="buy-foot">{order_button(first)}</div>'
+            f'<p class="note order-help">{FORM_HELP}</p></form>')
 
 
 # ---------- the app ----------
 APP_DRAW = r'''    function draw() {
       var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;
-      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
+      var h = '<span class="lab" id="size-label">' + (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
-      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order ' + (p.kind === 'peptide' ? 'href="#/order?add=' + v.sku + '"' : 'target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + p.name + ' (' + v.dose + ').') + '"') + '>' + icon('wa') + ' Order on WhatsApp</a></div>';
-      h += '<p class="note order-help">' + (p.kind === 'peptide' ? 'FORM_HELP' : 'CHAT_HELP') + '</p>';
+      h += '<p class="order-note">' + esc(v.content || '') + '</p>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order href="#/order?add=' + v.sku + '">' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<p class="note order-help">FORM_HELP</p>';
       form.innerHTML = h;
     }
 '''
+
+
+LIVE = r"""    if (input && !live) {
+      var typing;
+      input.addEventListener('input', function () {
+        clearTimeout(typing);
+        typing = setTimeout(function () {
+          if (!document.contains(input)) return;
+          var next = { kind: q.kind, pathway: q.pathway, saved: q.saved, sort: q.sort, q: input.value.trim() };
+          history.replaceState(null, '', '#/products' + query(next));
+          window.dispatchEvent(new Event('axiom:hash'));
+          productsPage(next);
+        }, 160);
+      });
+    }
+    if (live) { cardControls(grid); images(grid); }
+"""
+EMPTY = r"""none.className = 'empty state';
+        none.innerHTML = q.saved && !needle && !q.pathway
+          ? '<h2>Nothing saved yet.</h2><p>Tap the bookmark on a product to keep it here.</p><a class="btn btn-solid" href="#/products">Browse the catalogue</a>'
+          : needle
+            ? '<h2>Nothing matches “' + esc(q.q) + '”' + (q.pathway || q.saved ? ' here' : '') + '.</h2><p>Check the spelling, or search by abbreviation.</p><a class="btn btn-solid" href="#/products' + (q.pathway || q.saved ? query({ q: q.q }) + '">Search all compounds' : '">Show all compounds') + '</a>'
+            : '<h2>Nothing here yet.</h2><p>No compound matches these filters.</p><a class="btn btn-solid" href="#/products">Show all compounds</a>';"""
 
 
 def patch_app(app):
     # Product page: sizes and the WhatsApp order button in place of price, plans, quantity and Add to basket.
     start = app.index("    function draw() {\n      var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;")
     end = app.index("    function key() {", start)
-    app = app[:start] + APP_DRAW.replace('FORM_HELP', FORM_HELP).replace('CHAT_HELP', CHAT_HELP) + app[end:]
+    app = app[:start] + APP_DRAW.replace('FORM_HELP', FORM_HELP) + app[end:]
+    # Empty catalogue: one sentence and the one action that fills it.
+    app = must_sub(r"none\.innerHTML = '<p class=\"lead\">Nothing matches'.*?'</div>';", lambda m: EMPTY, app, 'app empty state')
+    # Search as you type: the list is filtered in place and the address keeps the search, so Back returns to it.
+    app = must(app, "    var cards = Array.prototype.slice.call(grid.querySelectorAll('.pcard'));\n    var order = cards.slice();",
+               "    var live = !!grid.__all;\n    var cards = grid.__all || (grid.__all = Array.prototype.slice.call(grid.querySelectorAll('.pcard')));\n    var order = cards.slice();", 1, 'app live search')
+    app = must(app, "      input.value = q.q || ''; input.placeholder", "      if (!live) input.value = q.q || ''; input.placeholder", 1, 'app live search')
+    app = must(app, "    if (form) { form.dataset.demo = '1'; form.addEventListener('submit'", "    if (form && !live) { form.dataset.demo = '1'; form.addEventListener('submit'", 1, 'app live search')
+    app = must(app, "    if (sel) sel.addEventListener('change', function () { go('#/products'", LIVE + "    if (sel && !live) sel.addEventListener('change', function () { go('#/products'", 1, 'app live search')
+    # No suggestion list over the results: they are the suggestions.
+    app = must(app, "input.setAttribute('list', 'shop-sugg');", "input.removeAttribute('list');", 1, 'app search list')
+    # The product page reads in one go, so it has no tabs.
+    app = must(app, "if (!body || body.querySelector('.prod-tabs')) return;", 'if (true) return;', 1, 'app product tabs')
     # The certificate mark on cards and the price list link beside the shop count.
     app = must(app, "if (p && p.coa && p.coa.length && !c.querySelector('.coa-mark'))", "if (false)", 1, 'app card mark')
     app = must(app, " + '<a class=\"tlink pl\" href=\"#/price-list\">Printable price list ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a>'", "", 1, 'app shop count')
@@ -157,7 +236,6 @@ SENTENCES = [
     ('Supplied lyophilised in a sealed vial with a reusable injection pen', 'Supplied as a pen'),
     (', HPLC/MS verified, with a Certificate of Analysis per lot.', ', HPLC/MS verified per lot.'),
     ('composition per lot CoA', 'composition tested per lot'),
-    (' They are priced openly and can be requested without an acknowledgement.', ''),
 ]
 
 
@@ -170,18 +248,24 @@ def strip_commerce(pages, data):
         for old, new in SENTENCES: markup = markup.replace(old, new)
         # AXIOM presents a catalogue, not a shop: breadcrumbs, headings, links and structured data say so.
         markup = re.sub(r'>Shop(?=<)', '>Catalogue', markup).replace('"name":"Shop"', '"name":"Catalogue"')
-        # Structured data that offers a price (the device pages) goes; the showcase quotes no prices.
+        # Structured data that offers a price goes; the showcase quotes no prices.
         markup = re.sub(r'<script type="application/ld\+json">(?:(?!</script>).)*"price".*?</script>', '', markup, flags=re.S)
         if key.startswith('product-') and key[8:] in by_slug:
             product = by_slug[key[8:]]
-            markup = must_sub(r'<form class="buy-form"[^>]*>.*?</form>', lambda m: order_box(whatsapp, product), markup, key)
+            # One view: crumbs across the top, the photograph beside the name, what it is, the sizes and the order button.
+            markup = must_sub(r'(<section class="wrap prod">)(<div class="prod-main"><div class="prod-head">)(<div class="crumbs">.*?</div>)(?=<span class="kicker)', r'\1\3\2', markup, key)
+            about = re.search(r'<div class="prod-sec" id="about"><h2>About</h2><div class="cp-body"><p>(.*?)</p>(?=<p>)', markup, re.S)
+            if not about: raise SystemExit(f'{key}: the About summary moved')
+            markup = markup.replace(about[0], about[0].replace(f'<p>{about[1]}</p>', ''), 1)
+            markup = must_sub(r'(<div class="prod-head">.*?<p class="cls">[^<]*</p>)', lambda m: f'{m[1]}<p class="prod-sum">{about[1]}</p>', markup, key)
+            markup = must_sub(r'<nav class="prod-tabs".*?</nav>', '', markup, key)
+            markup = must_sub(r'<form class="buy-form"[^>]*>.*?</form>', lambda m: order_box(product), markup, key)
             markup = re.sub(r'<div class="prod-sec" id="coa">.*?(?=<div class="prod-sec")', '', markup, flags=re.S)
             markup = re.sub(r'<a href="#coa">.*?</a>', '', markup, flags=re.S)
-            # The facts list names the presentation only; peptides drop their Verification and Cold chain rows.
+            # The facts list names the presentation only; compounds drop their Verification and Cold chain rows.
             markup = markup.replace('<dt>Presentation</dt><dd>Vial + pen</dd>', '<dt>Presentation</dt><dd>Pen</dd>')
-            if product['kind'] == 'peptide':
-                markup = must_sub(r'<div class="r"><dt>Verification</dt><dd>[^<]*</dd></div>', '', markup, key)
-                markup = re.sub(r'<div class="r"><dt>Cold chain</dt><dd>[^<]*</dd></div>', '', markup)
+            markup = must_sub(r'<div class="r"><dt>Verification</dt><dd>[^<]*</dd></div>', '', markup, key)
+            markup = re.sub(r'<div class="r"><dt>Cold chain</dt><dd>[^<]*</dd></div>', '', markup)
         if key.startswith('compound-') and key[9:] in by_slug:
             product = by_slug[key[9:]]
             markup = compound_rows(markup, product, key)
@@ -198,11 +282,24 @@ def strip_commerce(pages, data):
     pages['standard'] = edit_standard(pages['standard'])
     pages['contact'] = edit_contact(pages['contact'], whatsapp)
     pages['faq'] = edit_faq(pages['faq'])
+    count_lots(pages, data)
+    for key in pages: pages[key] = quiet(key, pages[key])
     return pages
 
 
+def quiet(key, s):
+    """Numbers stay only where they count something: the pathways, numbered as in the price list."""
+    s = re.sub(r'<span class="idx[^"]*">\d\d</span>', '', s)
+    s = re.sub(r'(<summary>)<span class="no[^"]*">\d\d</span>', r'\1', s)
+    s = re.sub(r'(<div class="hd">)<span class="no">\d\d</span>', r'\1', s)
+    if key != 'compounds': s = re.sub(r'(<a class="prow" href="#/(?:products|compounds/[a-z-]+)/[^"]*">)<span class="no[^"]*">\d\d</span>', r'\1', s)
+    s = re.sub(r'(<a class="pcard"[^>]*>(?:(?!</a>).)*?)<span class="no[^"]*">\d\d</span>', r'\1', s, flags=re.S)
+    s = re.sub(r'(style="[^"]*font-size:)1[1-2](?:\.5)?px', r'\g<1>.75rem', s)
+    return s
+
+
 def edit_products(s):
-    s = must(s, 'Research compounds and therapy devices. One price per lot in rupiah.', 'Research compounds and therapy devices. Choose a size and order on WhatsApp.', 1, 'products')
+    s = must(s, 'Research compounds. One price per lot in rupiah.', 'Research compounds. Choose a size and order on WhatsApp.', 1, 'products')
     s = must(s, '<option value="price">Price, low to high</option><option value="price_desc">Price, high to low</option>', '', 1, 'products')
     return must_sub(r'<a class="tlink pl" href="#/price-list">Printable price list.*?</a>', '', s, 'products')
 
@@ -213,9 +310,7 @@ def edit_standard(s):
     s = must(s, '<h3>A Certificate of Analysis per lot</h3><p>The certificate states the compound, the lot code, the method, the purity figure and the date. It travels with the lot and is filed against the order.</p>',
              '<h3>Coded by lot</h3><p>Every unit carries its lot code, so the compound, the method, the purity figure and the date of analysis trace back to one lot.</p>', 1, 'standard')
     s = must_sub(r'<div class="stmt"><span class="idx mono-n">04</span><div><h3>One catalogue</h3>.*?</div></div>', '', s, 'standard')
-    for old, new in [('<span class="idx mono-n">05</span><div><h3>Clinical-grade', '<span class="idx mono-n">04</span><div><h3>Clinical-grade'),
-                     ('<span class="idx mono-n">06</span><div><h3>A direct line', '<span class="idx mono-n">05</span><div><h3>A direct line')]:
-        s = must(s, old, new, 1, 'standard')
+    s = must(s, '<span class="idx mono-n">06</span><div><h3>A direct line', '<span class="idx mono-n">04</span><div><h3>A direct line', 1, 'standard')
     s = must_sub(r'<section class="band" id="coa">.*?</section>', '', s, 'standard')
     return must_sub(r'<div class="stmt"><span class="idx mono-n">04</span><div><h3>The acknowledgement</h3>.*?</div></div>', '', s, 'standard')
 
@@ -246,8 +341,12 @@ def edit_faq(s):
 
 
 def check_links(pages, extra=()):
-    """No page may link to a route the showcase removed."""
+    """No page may link to a route or product the showcase removed, or name a device."""
     bad = re.compile(r'href="#/(' + '|'.join(map(re.escape, REMOVED_ROUTES)) + r')(?=[/?"])')
     for key, markup in list(pages.items()) + list(extra):
         m = bad.search(markup)
         if m: raise SystemExit(f'{key} still links to #/{m[1]}: {markup[max(0, m.start() - 80):m.end() + 40]}')
+        for slug in re.findall(r'href="#/products/([a-z0-9-]+)"', markup):
+            if 'product-' + slug not in pages: raise SystemExit(f'{key} links to #/products/{slug}, which the catalogue does not have')
+        m = NOT_CARRIED.search(re.sub(r'<[^>]+>', ' ', markup)) or re.search(r'kind=device', markup)
+        if m: raise SystemExit(f'{key} still names a device: {markup[max(0, m.start() - 80):m.end() + 80] if "kind=" in m[0] else m[0]}')

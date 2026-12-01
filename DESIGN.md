@@ -188,8 +188,8 @@ surface with its own palette:
 
 - Stone images fade into charcoal, with no visible rectangular edge.
 - Every product has its own stone photograph, on its card and on its page.
-- The hero pens move with scroll and the cursor over a still stone background, with eased
-  motion, smaller moves on phones, a reduced-motion fallback and a complete static fallback.
+- The hero is one limestone scene with the pen resting on it, still. The storefront's genre is Quiet; see
+  `storefront/design.md`.
 - The footer is compact: one small wordmark and aligned links.
 
 The storefront's full rules are in `storefront/CLAUDE.md`.
