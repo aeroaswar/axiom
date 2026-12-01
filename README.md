@@ -105,8 +105,9 @@ chromium --headless --no-pdf-header-footer \
   "file://$PWD/business-proposal/axiom-pricelist-print.html#light"
 ```
 
-It uses the paper palette from `DESIGN.md` (bronze darkened to `--accent-deep` for contrast) and
-leaves out the stone photograph, whose fades are baked against onyx.
+It uses the paper palette from `DESIGN.md` (bronze darkened to `--accent-deep` for contrast). The
+stone photograph's fades are baked against onyx, so the light sheets carry the same ridge etched in
+deep bronze on paper, held light under the research-use line.
 
 The header badge reads **For research use only**; the full research-use statement — in-vitro only,
 not for human or veterinary use, no dosing guidance — sits at the foot of both pages. The order form
