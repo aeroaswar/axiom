@@ -1,5 +1,7 @@
 // Builds the AXIOM order form (one A4 page).
 //   python3 extract-compounds.py && NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
+//   Light mode: THEME=light NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
+//   (add-fields.py reads the theme from fields.json and writes AXIOM-Order-Form-Light.pdf)
 // 1. Takes the brand fonts and wordmark from ../axiom-pricelist-print.html,
 //    and compound names + sizes from compounds.json (see extract-compounds.py)
 // 2. Renders order-form.html → order-form.flat.pdf with Chromium
@@ -12,6 +14,7 @@ const HERE = __dirname;
 const PRICELIST = path.join(HERE, '..', 'axiom-pricelist-print.html');
 const ITEM_ROWS = 5;
 const PX_TO_PT = 0.75;
+const THEME = process.env.THEME === 'light' ? 'light' : 'dark';
 
 const src = fs.readFileSync(PRICELIST, 'utf8');
 const fonts = src.match(/@font-face \{[\s\S]*?\}/g).join('\n');
@@ -39,7 +42,8 @@ const html = fs.readFileSync(path.join(HERE, 'order-form.template.html'), 'utf8'
   .replace('/*{{FONTS}}*/', fonts)
   .replace('{{WM_PATH}}', wmPath)
   .replace('{{ITEM_ROWS}}', itemRows)
-  .replace('{{COMPOUNDS}}', compounds);
+  .replace('{{COMPOUNDS}}', compounds)
+  .replace('{{THEME}}', THEME);
 
 const outHtml = path.join(HERE, 'order-form.html');
 fs.writeFileSync(outHtml, html);
@@ -101,9 +105,10 @@ fs.writeFileSync(outHtml, html);
 
   const pt = v => +(v * PX_TO_PT).toFixed(2);
   fs.writeFileSync(path.join(HERE, 'fields.json'), JSON.stringify({
+    theme: THEME,
     text: fields.map(f => ({ ...f, x: pt(f.x), y: pt(f.y), w: pt(f.w), h: pt(f.h) })),
     radio: radios.map(r => ({ ...r, x: pt(r.x), y: pt(r.y), w: pt(r.w), h: pt(r.h), cx: pt(r.cx), cy: pt(r.cy), rr: pt(r.rr) })),
     check: checks.map(c => ({ ...c, x: pt(c.x), y: pt(c.y), w: pt(c.w), h: pt(c.h), sx: pt(c.sx), sy: pt(c.sy), size: pt(c.size) })),
   }, null, 1));
-  console.log(`text fields=${fields.length} radio options=${radios.length} checkboxes=${checks.length} compounds=${lots.length}`);
+  console.log(`theme=${THEME} text fields=${fields.length} radio options=${radios.length} checkboxes=${checks.length} compounds=${lots.length}`);
 })().catch(e => { console.error(e); process.exit(1); });

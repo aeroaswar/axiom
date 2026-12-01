@@ -298,7 +298,8 @@ skeleton to `invoice/artifact/index.html` (ignored by git); publish that file to
 with `downloads` declared.
 
 *Import order form PDF* (or dropping the PDF on the page) fills an invoice from a client's
-filled-in `business-proposal/AXIOM-Order-Form.pdf`. It reads the form's fields, so it handles
+filled-in `business-proposal/AXIOM-Order-Form.pdf`, or the light-mode
+`AXIOM-Order-Form-Light.pdf`, which has the same fields. It reads the form's fields, so it handles
 forms filled on an iPhone, in Preview or in Acrobat, but not a printed-and-scanned one. Name,
 phone and address become the client, and each order row is matched to a catalogue lot by name
 and amount. The panel lists anything it had to guess or couldn't place, such as a size that isn't
