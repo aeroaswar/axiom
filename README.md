@@ -283,7 +283,7 @@ devices and apparel, 86 entries — generated from `invoice/AXIOM-Price-List-v1.
 is committed beside it. Shipping is Rp 100.000 per 3 units at an address, capped at
 Rp 300.000 there, Jabodetabek, charged per address: add addresses under *Ship to*, route each
 line item to one, and each carries its own amount, calculated by default and overridable.
-`invoice/AXIOM-Invoice-Template.pdf` is what its default data prints to. The last sheet has the
+The *Sheet* switch prints the invoice dark (onyx, the default) or light (DESIGN.md's paper palette: paper `#F2EDE5`, ink `#070605`, deep-bronze accents, and the storefront's limestone in place of the dark rock). `invoice/AXIOM-Invoice-Template.pdf` and `invoice/AXIOM-Invoice-Template-Light.pdf` are what its default data prints to in each. The last sheet has the
 storefront's dark stone ridge (`storefront/assets/stone-dark.webp`) in its bottom-left corner.
 It is confined to the space below the payment block, shrinks as that space fills, and is
 replaced by the plain glow when the page is full.
