@@ -98,8 +98,8 @@ Hierarchy moves from grey to weight. The details are in `stickers/design.md` §7
 - **Floor and contrast.** No text smaller than 11 px on screen, and text meets 4.5:1 against its
   ground. On onyx, bone, `--muted` (6.8:1) and bronze (6.9:1) pass, while `--muted-2` (3.4:1)
   is for large text only. On paper, core bronze reaches only 2.5:1, which is why accents there
-  use `--accent-deep` (6.2:1). `storefront/build.py` enforces the 11 px floor for the
-  storefront; contrast is checked by hand. Labels go smaller in print, but
+  use `--accent-deep` (6.2:1). `storefront/qa/check-site.cjs` holds the storefront to
+  12 px and its contrast. Labels go smaller in print, but
   `RESEARCH USE ONLY` is never set below 5 pt.
 
 ## Space, layout and motion
@@ -169,7 +169,7 @@ Change it in all of them together, then re-export the committed PDFs and the ras
 `dosage-guide/print/axiom-card-preview.png`.
 
 **One exception.** The storefront (`storefront/index.html`) keeps the wordmark drawing from the
-reference storefront it was built from (`storefront/reference.html`), and that drawing is not the
+reference storefront it was first built from, and that drawing is not the
 master path. Moving it onto the master path is an open decision. Until that's made, a change to
 the master does not reach the storefront.
 
@@ -180,17 +180,17 @@ surface with its own palette:
 
 | Role | Value |
 | --- | --- |
-| Page (warm ivory) | `#F0EEE8` |
-| Ink | `#151511` |
-| Secondary ink on ivory | `#666259` (`--muted-2`, chosen to pass 4.5:1) |
-| Bronze on ivory | `#80603A` (the stone bronze is `#AD8658`) |
-| Charcoal sections | `#0C0D0A` with ink `#F0EEE7` and bronze `#C3A078` |
+| Page (paper) | `#EFEEE8` |
+| Limestone (hero, footer) | `#E5DCD1` |
+| Ink, primary button | `#1B1B16` |
+| Secondary ink | `#57524A` |
+| Bronze, on hover only | `#7A5A35` |
 
-- Stone images fade into charcoal, with no visible rectangular edge.
-- Every product has its own stone photograph, on its card and on its page.
-- The hero is one limestone scene with the pen resting on it, still. The storefront's genre is Quiet; see
+- The ground is one continuous light. Charcoal is ink, the primary button and the pens.
+- Every compound has its own stone photograph, on its page and beside its pathway.
+- The hero is one limestone scene with the pen resting on it, still. The genre is Quiet; see
   `storefront/design.md`.
-- The footer is compact: one small wordmark and aligned links.
+- The footer is compact: one small wordmark and one row of links.
 
 The storefront's full rules are in `storefront/CLAUDE.md`.
 
@@ -199,7 +199,7 @@ The storefront's full rules are in `storefront/CLAUDE.md`.
 | Surface | Ground | Notes |
 | --- | --- | --- |
 | Web app (`src/`) | Onyx, glass | Core tokens. Indonesian is the default locale. |
-| Stone storefront (`storefront/`) | Ivory and charcoal | Variant palette. EN / ID switch. |
+| Stone storefront (`storefront/`) | Paper and limestone | Variant palette. English only. |
 | Compound guide (`dosage-guide/`) | Onyx | Mobile first. Card 85 × 55 mm with a bone QR. |
 | Price list, order form, proposal (`business-proposal/`) | Onyx on screen, paper in print | A4. Research-use footer on every peptide page. |
 | Vial labels (`stickers/`) | Onyx, or black on white for thermal | 50 × 30 mm. See `stickers/design.md`. |

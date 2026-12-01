@@ -23,7 +23,7 @@ it. Two documents apply to all of it:
 | Folder | What it is |
 | --- | --- |
 | `src/`, `supabase/`, `messages/` | The web app: public site, client Account, ops/owner Console |
-| `storefront/` | The stone storefront, a static demo shop with an EN / ID switch |
+| `storefront/` | The stone storefront: a static English showcase, ordered on WhatsApp |
 | `dosage-guide/` | The compound guide and the package card whose QR opens it, live on Vercel |
 | `business-proposal/` | The A4 price list, the order form, the proposal and the logo files |
 | `invoice/` | A standalone A4 invoice builder, also published as a Claude Artifact |
@@ -242,25 +242,21 @@ live only in `dosage-guide/src/`, which is never published. Details in `dosage-g
 
 ## Stone storefront
 
-`storefront/` is a static HTML/CSS/JavaScript showcase with hash routing and Python build scripts.
-It needs no Node build. Its pages are warm ivory with charcoal stone sections and bronze accents.
-There are 70 products, all research compounds and the same 88 lots as the price list, each with
-its own stone photograph, across 156 page templates. The hero is one limestone scene
-with a pen resting on it. It shows the catalogue and the compound guide in
-English without prices; every order button opens the order form, which sends one WhatsApp message, and
-on phones an order bar follows each product page.
+`storefront/` is a static site with hash routing and a small Python build. It shows 70 research compounds in 88 lots, the
+same as the price list, in English and without prices. Each compound has one page with its photograph, sizes, evidence,
+handling and verification. The order stays with the client on every page and is sent as one WhatsApp message.
 
 ```
 cd storefront
-python3 build.py && python3 verify_stone.py   # rebuild the generated files, check every photograph
+python3 build.py && python3 verify_stone.py   # rebuild index.html and data.js, check every photograph
 python3 package.py                            # AXIOM-storefront.html (standalone) and the ZIP
 python3 serve.py                              # http://127.0.0.1:8765
+node qa/check-site.cjs
 ```
 
-Edit `home-v2.html`, `stone-v3.css`, `design.js`, `pages.json`, `data.json` and `showcase.py`,
-never the generated files. The storefront is also a private Claude Artifact, republished with
-`python3 artifact.py`. Its working rules are in `storefront/CLAUDE.md` and the overview is in
-`storefront/README.md`.
+Edit `app.js`, `site.css`, `template.html` and `data.json`, never `index.html` or `data.js`. The storefront is also a private
+Claude Artifact, republished with `python3 artifact.py`. Its working rules are in `storefront/CLAUDE.md`, its design in
+`storefront/design.md` and the overview in `storefront/README.md`.
 
 ## Vial labels
 
@@ -297,11 +293,11 @@ after a change, run `python3 invoice/artifact.py`. It writes the page without it
 skeleton to `invoice/artifact/index.html` (ignored by git); publish that file to the same URL
 with `downloads` declared.
 
-*WhatsApp order*: paste the message a client sends from the storefront's order form and the invoice
+*WhatsApp order*: paste the message a client sends from the storefront's order and the invoice
 fills in, with name, phone, address and every line at its catalogue price. The text may have lost its
 `*` marks or list numbers on the way. Anything missing or unplaced is listed, unplaced rows go in at
-Rp 0, and *Undo import* restores the invoice. `storefront/qa/check-invoice.cjs` sends every lot from
-the order form through it.
+Rp 0, and *Undo import* restores the invoice. `storefront/qa/check-site.cjs` sends every lot
+through it.
 
 *Import order form PDF* (or dropping the PDF on the page) fills an invoice from a client's
 filled-in `business-proposal/AXIOM-Order-Form.pdf`. It reads the form's fields, so it handles
@@ -321,8 +317,7 @@ authoritative; retire this file once the Console covers the offline case.
 `.github/workflows/ci.yml` runs on every pull request. It migrates and seeds Postgres 16, then
 runs the typecheck, copy lint, greps, bilingual check, SQL and reference gates, the build and
 the Playwright gates. For the storefront, it fails if a rebuild changes the committed generated
-files, then runs the hero and showcase checks against the served site and the standalone
-file.
+files, then runs `qa/check-site.cjs` against the served site and the standalone file.
 
 ## Production
 

@@ -1,275 +1,76 @@
-"""Build a portable restyle of the user-supplied AXIOM storefront demo."""
+"""Build the storefront: index.html and data.js from template.html, data.json, the price list and the dosage guide.
+
+app.js and site.css are served as they are. Commit what this writes; CI rebuilds and compares.
+"""
 from pathlib import Path
-import json, re, base64, hashlib
-import showcase
-import guide
-import order_form
-import pricelist
-import typescale
+import hashlib, json, re
+import guide, pricelist
 
 ROOT = Path(__file__).resolve().parent
-source = (ROOT / 'reference.html').read_text()
-pages = json.loads((ROOT / 'pages.json').read_text())
-source_data = json.loads((ROOT / 'data.json').read_text())
-data = showcase.catalogue(source_data)
-pricelist.check(data)
-showcase.drop_devices(pages, source_data)
-images = json.loads((ROOT / 'img.json').read_text())
-stone_quality = json.loads((ROOT / 'stone-quality.json').read_text())
-missing_stone = [p['slug'] for p in data['products']
-                 if not (ROOT / 'assets' / ('stone-' + p['slug'] + '.webp')).is_file()]
-if missing_stone or stone_quality['rejected']:
-    raise SystemExit('Complete the stone photo collection before building. Missing: '
-                     + ', '.join(missing_stone) + '; needs review: '
-                     + ', '.join(stone_quality['rejected']))
+# The photograph a pathway opens with, where one of its compounds stands on a different stone or in a different vessel.
+LEAD = {'metabolic': 'tirzepatide', 'growth-factors': 'cjc-1295-no-dac-plus-ipamorelin', 'neuro': 'semax', 'cellular-energy': 'mots-c'}
+NASAL = ('Supplied as a ready solution in a sealed spray bottle. Store refrigerated (2–8 °C), upright and protected from '
+         'light; keep the cap on between uses and do not freeze.')
+# Pens and sprays ship ready to use, and the storefront carries compounds only, with no prices.
+NEVER = re.compile(r'\bvials?\b|lyophili|reconstitut|once mixed|freeze-dried|\bdevices?\b|red.light|\bRp\b|price_idr', re.I)
 
-# Extract the demo's original code, excluding Claude's hosting runtime.
-scripts = list(re.finditer(r'<script\b([^>]*)>(.*?)</script>', source, re.S))
-app = scripts[-1][2]
-app = app.replace('axiom-demo-', 'axiom-design-')
-app = app.replace('    hydrate(key, r);', '    hydrate(key, r);\n    window.dispatchEvent(new CustomEvent("axiom:route", {detail:{key:key,path:r.path}}));')
-# The product page's buy box (form.buy-form inside .buy) handles its own adds. The card handler only skipped forms
-# classed "buy", so it also fired on the buy box and added the page's default size on every click.
-card_skip = "if (!sku || !delta || f.classList.contains('buy')) return;"
-if app.count(card_skip) != 1: raise SystemExit('Card add handler changed in reference app; update the buy box guard.')
-app = app.replace(card_skip, "if (!sku || !delta || f.classList.contains('buy') || f.closest('.buy')) return;")
-# Page templates load on first visit (pages/<key>.js); the standalone package ships them inline.
-loader = '''  var pageRequests = {};
-  function loadPage(key) {
-    main.setAttribute('aria-busy', 'true');
-    if (pageRequests[key]) return;
-    pageRequests[key] = true;
-    var s = document.createElement('script');
-    s.src = 'pages/' + key + '.js?v=' + window.__PAGES_VERSION;
-    s.onload = function () { render(); };
-    s.onerror = function () { pageRequests[key] = false; s.remove(); main.removeAttribute('aria-busy'); main.innerHTML = '<section class="band" style="border-top:none"><div class="wrap state" role="alert"><h1>This page did not load.</h1><p>Your order choices are safe. Check your connection, then try again.</p><button type="button" class="btn btn-solid">Try again</button></div></section>'; main.querySelector('.state button').addEventListener('click', function () { render(); }); };
-    document.head.appendChild(s);
-  }
-  function render() {'''
-for old, new in [('  function render() {', loader),
-                 ("    if (key === 'sent') main.innerHTML = sentPage();", "    if (key && !PAGES[key] && window.__PAGE_KEYS.indexOf(key) >= 0) { loadPage(key); return; }\n    if (key === 'sent') main.innerHTML = sentPage();"),
-                 ('    closeMenu();\n    window.scrollTo(0, 0);', "    main.removeAttribute('aria-busy');\n    closeMenu();\n    window.scrollTo(0, 0);")]:
-    if app.count(old) != 1: raise SystemExit('Reference app changed; update the page loader patch: ' + old.strip())
-    app = app.replace(old, new)
-# AXIOM shows its catalogue and takes orders on WhatsApp: no basket, prices, certificates or accounts (showcase.py).
-app = showcase.patch_app(app)
-(ROOT / 'app.js').write_text(app)
-styles = '\n'.join(re.findall(r'<style>(.*?)</style>', source, re.S))
 
-def extract_fonts(css):
-    """Write each embedded web font to assets/ once; per-weight copies of a variable font become one weight range."""
-    def save(m):
-        data = base64.b64decode(m[2])
-        name = 'assets/font-' + hashlib.sha256(data).hexdigest()[:10] + '.woff2'
-        (ROOT / name).write_bytes(data)
-        return 'url(' + name + ')'
-    css = re.sub(r'url\((["\']?)data:font/woff2;base64,([A-Za-z0-9+/=]+)\1\)', save, css)
-    groups = {}
-    for face in re.findall(r'@font-face\{[^}]*\}', css):
-        weight = re.search(r'font-weight:(\d+)', face)
-        if weight and 'url(assets/' in face: groups.setdefault(face.replace(weight[0], 'font-weight:W'), []).append((int(weight[1]), face))
-    for template, members in groups.items():
-        weights = [w for w, _ in members]
-        css = css.replace(members[0][1], template.replace('font-weight:W', f'font-weight:{min(weights)} {max(weights)}'), 1)
-        for _, face in members[1:]: css = css.replace(face, '', 1)
-    return css
+def presentation(content):
+    """What the client receives, as the storefront names it: data.json's 'Vial + pen' is a Pen."""
+    return 'Pen' if content == 'Vial + pen' else content
 
-TYPE_FLOOR = 11  # px: the smallest text the storefront sets
-SIZE = re.compile(r'(font-size\s*:\s*|font\s*:[^;{}]*?(?<![\w.-]))([\d.]+)(px|rem)(?=[\s;/}!]|$)')
 
-def small_sizes(css):
-    """Declared font sizes under the floor (zero sizes hide text on purpose and are left alone)."""
-    return [m[0] for m in SIZE.finditer(css) if 0 < float(m[2]) * (16 if m[3] == 'rem' else 1) < TYPE_FLOOR]
+def handling(product, facts):
+    """How to keep it: the guide's storage line, without mixing (dosage-guide/README.md: pens ship ready to use)."""
+    if product['variants'][0]['content'] == 'Nasal spray': return NASAL
+    keep = facts['storage'].replace('Fridge, 2–8 °C, once mixed.', 'Fridge, 2–8 °C.').replace('Fridge once mixed.', 'Fridge, 2–8 °C.')
+    return f'Supplied as a ready solution in a sealed pen. {keep} Do not shake.'
 
-def floor_type(css):
-    """Raise every declared font size under the floor to the floor, keeping each rule's own media context."""
-    return SIZE.sub(lambda m: m[1] + f'{TYPE_FLOOR}px' if 0 < float(m[2]) * (16 if m[3] == 'rem' else 1) < TYPE_FLOOR else m[0], css)
 
-def purge_css(css, corpus):
-    """Drop selectors naming a class or id that appears nowhere in the markup or scripts."""
-    def skip(i):  # past a string or comment starting at i
-        if css.startswith('/*', i): return css.index('*/', i) + 2
-        quote = css[i]; i += 1
-        while css[i] != quote: i += 2 if css[i] == '\\' else 1
-        return i + 1
-    def block_end(i):  # i is just after '{'
-        depth = 1
-        while depth:
-            c = css[i]
-            if c in '"\'' or css.startswith('/*', i): i = skip(i); continue
-            depth += c == '{'; depth -= c == '}'; i += 1
-        return i
-    def alive(selector):
-        bare = re.sub(r'\[[^\]]*\]', '', selector)
-        while '(' in bare: bare = re.sub(r'\([^()]*\)', '', bare)  # :not/:is/:where/:has lists stay
-        return all(re.sub(r'\\(.)', r'\1', name) in corpus for name in re.findall(r'[.#]((?:\\.|[\w-])+)', bare))
-    def split(prelude):
-        parts, depth, start = [], 0, 0
-        for i, c in enumerate(prelude):
-            depth += c in '(['; depth -= c in ')]'
-            if c == ',' and not depth: parts.append(prelude[start:i]); start = i + 1
-        return parts + [prelude[start:]]
-    def walk(start, end):
-        out, i = [], start
-        while i < end:
-            brace, semi = css.find('{', i, end), css.find(';', i, end)
-            if brace < 0: out.append(css[i:end]); break
-            if 0 <= semi < brace and css[i:semi].lstrip().startswith('@'): out.append(css[i:semi+1]); i = semi + 1; continue
-            close = block_end(brace + 1)
-            prelude = css[i:brace].strip()
-            if re.match(r'@(media|supports|layer|container)\b', prelude):
-                inner = walk(brace + 1, close - 1)
-                if inner.strip(): out.append(prelude + '{' + inner + '}')
-            elif prelude.startswith('@'): out.append(css[i:close])
-            else:
-                selectors = [s for s in split(prelude) if alive(s)]
-                if selectors: out.append(','.join(selectors) + css[brace:close])
-            i = close
-        return ''.join(out)
-    return walk(0, len(css))
+def compound(p, f):
+    contents = {presentation(v['content']) for v in p['variants']}
+    if len(contents) != 1: raise SystemExit(f'{p["slug"]}: mixed presentations')
+    out = {'slug': p['slug'], 'name': p['name'], 'path': p['pathway'], 'cls': f['cls'], 'what': f['what'].replace('in one vial', 'in one pen'),
+           'evidence': f['evidence'], 'note': f['evidence_note'], 'cautions': f['cautions'], 'half': f['half_life'],
+           'route': f['route'], 'handling': handling(p, f), 'as': contents.pop(), 'syn': p.get('synonyms') or [],
+           'lots': [[v['sku'], v['dose']] for v in p['variants']]}
+    m = NEVER.search(json.dumps(out, ensure_ascii=False))
+    if m: raise SystemExit(f'{p["slug"]} says "{m[0]}"')
+    return out
 
-hero = '''<section class="axiom-hero" aria-labelledby="hero-title">
-  <div class="wrap axiom-hero-grid">
-    <div class="axiom-hero-copy">
-      <p class="eyebrow"><span></span> THE AXIOM STANDARD</p>
-      <h1 id="hero-title">Built for <br><em>better</em><br> research.</h1>
-      <p class="lead">Every lot is backed by chromatography and mass spectrometry, ships with its lot’s certificate, and travels cold chain to the door.</p>
-      <div class="hero-cta"><a class="btn btn-solid" href="#/products">Explore the catalogue <svg class="ic-sv" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="tlink" href="#/coas">View certificates <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <figure class="axiom-hero-art"><img src="assets/hero-pens.jpg" alt="AXIOM MOTS-c, Retatrutide and KLOW research pen collection" width="1500" height="1000" fetchpriority="high"><figcaption><span>PRECISION, IN EVERY DETAIL.</span><span>AXIOM / RESEARCH COLLECTION</span></figcaption></figure>
-  </div>
-  <div class="wrap hero-bottom"><a href="#catalog" class="discover">Discover the collection <span aria-hidden="true">↓</span></a><div><span>≥ 98% verified purity</span><span>HPLC / MS documented</span><span>Cold chain delivery</span></div></div>
-</section>'''
-home = pages['home']
-start = home.index('<div class="hero-fallback"')
-end = home.index('<section class="wrap"', start)
-home = home[:start] + hero + home[end:]
-home = home.replace('<div class="chead"><h2>', '<div class="chead"><span class="eyebrow">01 / THE COLLECTION</span><h2>', 1)
-home = home.replace('id="standard"><div class="wrap"><div class="shead duo"><span class="no">02', 'id="standard"><div class="wrap"><div class="shead duo"><span class="no">03')
-home = home.replace('id="next"><div class="wrap"><div class="shead"><span class="no">03', 'id="next"><div class="wrap"><div class="shead"><span class="no">04')
-pages['home'] = home
-# Each compound carries the dosage guide's facts, without doses (guide.py).
-client_source = guide.apply(pages, data)
-pages = showcase.strip_commerce(pages, data)
-pages['order'] = order_form.page(client_source)
 
-# Original art-directed homepage, retaining the source catalogue's price/option controls.
-arrow = '<svg class="ic-sv" aria-hidden="true"><use href="#i-arrow"></use></svg>'
-catalogue_cards = {re.search(r'data-compound="([^"]+)"', card)[1]: card for card in re.findall(r'<article\b.*?</article>', pages['products'], re.S)}
-featured = ['retatrutide', 'tirzepatide', 'mots-c', 'cjc-1295-no-dac-plus-ipamorelin']
-research = [p for p in data['products'] if p['kind'] == 'peptide']
-research.sort(key=lambda p: featured.index(p['slug']) if p['slug'] in featured else 100)
-home_cards = []
-for i, product in enumerate(research):
-    card = catalogue_cards[product['slug']]
-    attributes = f'data-home-card data-pathway="{product["pathway"]}"'
-    if i >= 4: attributes += ' hidden'
-    card = card.replace('<article ', '<article '+attributes+' ', 1)
-    card = card.replace('decoding="async"', 'decoding="async" loading="lazy"')
-    home_cards.append(card)
-pages['home'] = (ROOT/'home-v2.html').read_text().replace('{{products}}',''.join(home_cards)).replace('{{arrow}}',arrow).replace('{{compounds}}',str(len(research)))
+def site():
+    source = json.loads((ROOT / 'data.json').read_text())
+    # The three devices stay in data.json for other tools.
+    data = {**source, 'products': [p for p in source['products'] if p['kind'] == 'peptide'],
+            'pathways': [w for w in source['pathways'] if w['kind'] == 'peptide']}
+    pricelist.check(data)
+    facts = guide.facts_for(data)
+    compounds = [compound(p, facts[p['slug']]) for p in data['products']]
+    skus = [s for c in compounds for s, _ in c['lots']]
+    if len(skus) != len(set(skus)): raise SystemExit('two lots share a SKU')
+    addresses = [c['slug'] for c in compounds] + [w['slug'] for w in data['pathways']]
+    if len(addresses) != len(set(addresses)): raise SystemExit('a pathway and a compound share an address')
+    for w, lead in LEAD.items():
+        if not any(c['slug'] == lead and c['path'] == w for c in compounds): raise SystemExit(f'LEAD: {lead} is not in {w}')
+    for c in compounds:
+        for photo in (f'assets/stone-{c["slug"]}.webp', f'assets/stone-{c["slug"]}-640.webp'):
+            if not (ROOT / photo).is_file(): raise SystemExit(f'{photo} is missing (run card_photos.py for the 640px copy)')
+    return {'whatsapp': data['whatsapp'], 'compounds': compounds,
+            'pathways': [{'slug': w['slug'], 'name': w['name'], 'summary': w['summary'], 'lead': LEAD.get(w['slug'])} for w in data['pathways']]}
 
-for key, markup in pages.items():
-    # React server-action fields are inert leftovers in this standalone client demo.
-    markup = re.sub(r'<input[^>]*name="\$ACTION[^>]*>', '', markup)
-    markup = re.sub(r'action="javascript:[^"]*"', 'action=""', markup)
-    pages[key] = markup
 
-for key, url in images.items():
-    if url.startswith('data:image/'):
-        header, payload = url.split(',', 1)
-        ext = header.split('/')[1].split(';')[0]
-        path = f'assets/{key}.{ext}'
-        (ROOT / path).write_bytes(base64.b64decode(payload))
-        images[key] = path
-
-def js(value):
-    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-# Stone photographs replace their matching source assets throughout all routes.
-stone_slugs = [p['slug'] for p in research if p['slug'] not in stone_quality['rejected'] and (ROOT/'assets'/('stone-'+p['slug']+'.webp')).exists()]
-stone_doses = {p['slug']:p['variants'][0]['dose'] for p in research}
-for slug in stone_slugs:
-    for width in [400,800]: images[f'{slug}-{width}'] = f'assets/stone-{slug}.webp'
-for key, markup in pages.items():
-    for slug in stone_slugs:
-        markup = re.sub(r'<img[^>]+data-pen="'+re.escape(slug)+r'"[^>]*>', lambda m:m[0].replace('class="pen ', 'class="pen stone-photo ').replace('width="1672" height="940"','width="1254" height="1254"'),markup)
-    if key == 'products':
-        cards = re.findall(r'<article\b.*?</article>',markup,re.S)
-        ordered = sorted(cards,key=lambda c: next((i for i,slug in enumerate(featured) if 'data-compound="'+slug+'"' in c),100))
-        if cards: markup=markup[:markup.index(cards[0])]+''.join(ordered)+markup[markup.index(cards[-1])+len(cards[-1]):]
-    if key.startswith('product-') and key[8:] in stone_slugs:
-        markup=re.sub(r'<span class="lab">(?:Vial \+ pen|Nasal spray)</span>',lambda m:'<span class="lab">AXIOM / Stone collection · '+stone_doses[key[8:]]+' presentation shown</span>',markup)
-        markup=markup.replace('class="prod-fig" aria-hidden="true"','class="prod-fig"')
-    pages[key]=markup
-
-# Cards offer the 640px photo (card_photos.py) next to the full-size one, so small tiles load a small file.
-from PIL import Image
-# Cards are half the screen on phones, a third on tablets, about 310px on laptops and up to 360px on wide screens.
-card_sizes = '(max-width: 700px) 50vw, (max-width: 1100px) 33vw, (max-width: 1600px) 320px, 360px'
-def card_srcset(img):
-    slug = re.search(r'data-pen="([^"]+)"', img) or re.search(r'src="assets/stone-([a-z0-9-]+)\.webp"', img)
-    if not slug or 'srcset=' in img: return img
-    full, small = f'assets/stone-{slug[1]}.webp', f'assets/stone-{slug[1]}-640.webp'
-    if not (ROOT / small).is_file(): raise SystemExit(f'{small} is missing; run python3 card_photos.py.')
-    with Image.open(ROOT / full) as photo: width = photo.width
-    return img[:-1].rstrip('/').rstrip() + f' srcset="{small} 640w, {full} {width}w" sizes="{card_sizes}">'
-for key, markup in pages.items():
-    pages[key] = re.sub(r'<article\b[^>]*class="[^"]*\bpcard\b.*?</article>', lambda card: re.sub(r'<img\b[^>]*class="[^"]*\bstone-photo\b[^>]*>', lambda m: card_srcset(m[0]), card[0]), markup, flags=re.S)
-# The homepage ships with content.js; every other template loads on demand.
 def write(path, text):
     """Rewrite only on change: this folder may sync through iCloud, which keeps conflict copies of churned files."""
     if not path.exists() or path.read_text() != text: path.write_text(text)
-chunks = {key + '.js': 'window.__PAGES['+js(key)+']='+js(markup)+';\n' for key, markup in pages.items() if key != 'home'}
-(ROOT / 'pages').mkdir(exist_ok=True)
-for stale in (ROOT / 'pages').iterdir():
-    if stale.name not in chunks: stale.unlink()
-for name, text in chunks.items(): write(ROOT / 'pages' / name, text)
-(ROOT / 'i18n-id.js').unlink(missing_ok=True)  # the site is English only
-digest = lambda paths: hashlib.sha256(b''.join(p.read_bytes() for p in paths)).hexdigest()[:10]
-pages_version = digest([ROOT / 'pages' / name for name in sorted(chunks)])
-(ROOT / 'content.js').write_text('window.__PAGES='+js({'home':pages['home']})+';\nwindow.__PAGE_KEYS='+js(list(pages))+';\nwindow.__PAGES_VERSION='+js(pages_version)+';\nwindow.__DATA='+js(showcase.client_data(client_source))+';\nwindow.__IMG='+js(images)+';\n')
 
-body = source[source.index('<svg width="0"'):source.index('<script src=')]
-nav = '<div class="nav-links" id="site-links"><a href="#/products">Catalogue</a><a href="#/standard">The standard</a><a href="#/compounds">Compound guide</a><a href="#/order">Order form<span class="of-count" data-order-count></span></a><a href="#/contact">Contact</a></div>'
-body = re.sub(r'<div class="nav-links" id="site-links">.*?</div>',nav,body,count=1,flags=re.S)
-# A showcase: no basket or account in the header, and the footer lists only the pages the site still has.
-footer_shop = '<div><h4>Catalogue</h4><ul><li><a href="#/products">All products</a></li><li><a href="#/order">Order form</a></li><li><a href="#/products?saved=1">Saved</a></li></ul></div>'
-footer_standard = '<div><h4>The standard</h4><ul><li><a href="#/compounds">Compound guide</a></li><li><a href="#/standard">The standard</a></li><li><a href="#/faq">FAQ</a></li></ul></div>'
-footer_contact = '<div><h4>Contact</h4><ul><li><a href="#/contact">Contact</a></li><li><a href="https://wa.me/628128573396">WhatsApp</a></li></ul></div>'
-for pattern, new in [(r'<a class="nav-ic" aria-label="Basket".*?</a>', ''),
-                     (r'<a class="btn btn-sm nav-account" href="#/account">Account</a>', ''),
-                     (r'<div><h4>Shop</h4><ul>.*?</ul></div>', footer_shop),
-                     (r'<div><h4>The standard</h4><ul>.*?</ul></div>', footer_standard),
-                     (r'<div><h4>Legal</h4><ul>.*?</ul></div>', footer_contact),
-                     (r'clinical red-light therapy, recovery, wellness and apparel under one standard', 'recovery and wellness under one standard'),
-                     (r' Prices in IDR\.', '')]:
-    body, n = re.subn(pattern, new, body, count=1, flags=re.S)
-    if n != 1: raise SystemExit('Reference header or footer changed; update the showcase edit: ' + pattern)
-# The demo notice joins the top ribbon rather than floating over page content.
-demo = '<div class="demo-band">Demo · storefront only</div>'
-if body.count(demo) != 1 or body.count('<div class="ribbon">') != 1: raise SystemExit('Reference body changed; update the demo notice move.')
-body = re.sub(r'(<div class="ribbon">.*?)</div>', lambda m: m[1] + '<span class="demo-tag">Demo · storefront only</span></div>', body.replace(demo, '', 1), count=1, flags=re.S)
-showcase.check_links(pages, [('header and footer', body)])
-# The reference styles carry their fonts inline and many unused rules; keep what the storefront renders.
-corpus = '\n'.join([body, app, (ROOT/'design.js').read_text(), *pages.values()])
-base_css = typescale.snap(floor_type(purge_css(extract_fonts(styles), corpus)))
-(ROOT / 'base.css').write_text(base_css)
-for sheet in ['design.css', 'editorial-v2.css', 'stone-v3.css', 'quiet.css']:
-    if typescale.off_scale((ROOT / sheet).read_text()):
-        raise SystemExit(f'{sheet} sets text off the type scale (typescale.py): ' + ', '.join(typescale.off_scale((ROOT / sheet).read_text())[:5]))
-    if small_sizes((ROOT / sheet).read_text()):
-        raise SystemExit(f'{sheet} sets text below {TYPE_FLOOR}px: ' + ', '.join(small_sizes((ROOT / sheet).read_text())[:5]))
-fonts = ''.join(f'<link rel="preload" href="{f}" as="font" type="font/woff2" crossorigin>' for f in dict.fromkeys(re.findall(r'assets/font-\w+\.woff2', base_css)))
-# Keep one small wordmark in the footer; no oversized duplicate.
-html = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AXIOM — research compounds. Explore the catalogue, the compound guide and the standard behind every lot.">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#efeee8">
-<title>AXIOM — Built for better research.</title><link rel="icon" href="data:,">'''+fonts+'''
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="editorial-v2.css"><link rel="stylesheet" href="stone-v3.css"><link rel="stylesheet" href="quiet.css">
-</head><body>'''+body+'''<script src="content.js"></script><script src="design.js"></script><script src="app.js"></script></body></html>'''
-for asset in ['base.css','design.css','editorial-v2.css','stone-v3.css','quiet.css','content.js','design.js','app.js']:
-    version=hashlib.sha256((ROOT/asset).read_bytes()).hexdigest()[:10]
-    html=html.replace('"'+asset+'"','"'+asset+'?v='+version+'"')
-(ROOT / 'index.html').write_text(html)
-print(f'Built {len(pages)} page templates, {len(data["products"])} products, {len(images)} catalogue images.')
+
+if __name__ == '__main__':
+    out = site()
+    write(ROOT / 'data.js', 'window.AXIOM=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + ';\n')
+    page = (ROOT / 'template.html').read_text()
+    for name in ('site.css', 'data.js', 'app.js'):
+        if page.count(f'"{name}"') != 1: raise SystemExit(f'template.html must load {name} once')
+        page = page.replace(f'"{name}"', f'"{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]}"')
+    write(ROOT / 'index.html', page)
+    print(f'Built {len(out["compounds"])} compounds, {sum(len(c["lots"]) for c in out["compounds"])} lots, {len(out["pathways"])} pathways.')

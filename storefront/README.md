@@ -1,65 +1,16 @@
-# AXIOM — Stone collection
+# AXIOM storefront
 
-Version 4 translates the approved stone reference into the entire storefront: warm ivory pages, limestone photography, charcoal stone sections, bronze accents and the authentic AXIOM wordmark.
+A static showcase of 70 research compounds in 88 lots, ordered on WhatsApp. No framework, no Node build.
 
-## Open
-
-Open `AXIOM-storefront.html` for the self-contained version, or unzip `AXIOM-storefront.zip` and serve its folder:
-
-```sh
-python3 serve.py
-```
-
-Visit http://127.0.0.1:8765.
-
-## Design and content
-
-- The genre is Quiet: `design.md` states it, `quiet.css` carries it and `qa/check-quiet.cjs` holds it.
-- The homepage hero is one limestone scene with the Retatrutide pen resting on it (`hero_photo.py`); it opens the product page.
-- All 70 products use individual stone photographs. They are research compounds, held to the price list by `pricelist.py` (70 compounds, 88 lots); the three devices in `data.json` are not shown. The same photographs appear on their product detail pages and applicable collection pages.
-- Compound labels retain the catalogue names and first-variant quantities. VIP was regenerated to correct its spelling.
-- The ground is one continuous light: header, bands and footer are paper and limestone. The footer is compact, with one small wordmark and aligned links.
-- No text is smaller than 11px (`build.py` raises smaller sizes in `base.css` and stops the build if a source stylesheet declares one), and text meets 4.5:1 contrast; on ivory the secondary grey is `#666259`.
-- The storefront is a showcase in English: the catalogue, product pages and the compound guide. There are no prices, basket, plans, accounts, certificates, price list or legal pages. Every product page, phone order bar and compound guide lot opens the order form with that size added; the form sends one WhatsApp message with the whole order. `showcase.py` makes these changes at build time.
-- The demo notice sits in the top ribbon, never over content. On phones, product pages show an order bar with the chosen size until the order box is on screen.
-- The wordmark is the drawing from the supplied reference storefront, not the repository's master path in `../business-proposal/assets/logo/`; see `../DESIGN.md`.
-- Product names, labels and 156 templates are preserved.
-- Lean first load: the homepage ships in a 170 KB `content.js`; the other templates load from `pages/` when visited. `base.css` keeps only rules the storefront uses (510 KB → 100 KB) with its two variable fonts as separate preloaded files. The standalone HTML embeds each image once (about 19 MB, from 50 MB).
-- Product cards load a 640px photo where that is sharp enough (phones, laptops) and the full photograph on wide high-density screens; tiles show their stone colour while photos load.
-- `verify_stone.py` checks every product and all pen image markup. The build refuses to silently fall back to missing or rejected stone photographs.
-- The image queue is complete. PNG masters and optimized WebP assets are in `assets/`; generation records are in `asset-records/`.
-
-## Scope
-
-This is a local storefront demo. Orders go to WhatsApp; nothing on the site takes payment or stores an order. Business copy comes from the supplied Claude artifact and has not been independently verified. Nothing has been publicly deployed.
-
-## Source
-
-The supplied artifact is preserved as `reference.html`. `pages.json`, `data.json` and `img.json` contain its extracted data. Edit `home-v2.html`, `stone-v3.css` and `design.js`, then rebuild:
+- **Catalogue:** one stone photograph per pathway, then every compound with what it is and its sizes. Tap a size to add it.
+- **Compound:** one page with the photograph, summary, sizes, evidence, handling and verification.
+- **Order:** a panel on every page; quantities, details and one WhatsApp message. The invoice builder reads that message.
 
 ```sh
-python3 build.py
-python3 verify_stone.py
-python3 package.py
+python3 build.py && python3 verify_stone.py
+python3 serve.py             # http://127.0.0.1:8765/
+node qa/check-site.cjs
+python3 package.py           # AXIOM-storefront.html and AXIOM-storefront.zip
 ```
 
-After adding or changing a product photograph, run `python3 card_photos.py` to make its 640px card photo, and commit the output.
-
-`asset-prompts.md` documents the image production briefs. `QA.md` records validation. The ZIP includes deployable files; the working folder also keeps build tools, original PNG image masters and earlier design versions. `CLAUDE.md` holds the working rules for this folder: design requirements and the source-of-truth table.
-
-## Checks
-
-```sh
-node qa/check-hero.cjs     # limestone scene, still, copy clear of the pen, no overflow
-node qa/check-showcase.cjs # every route free of shop wording; WhatsApp links name the chosen size
-```
-
-Point the first two at the standalone file with `AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/"`. CI rebuilds the storefront, fails if the committed generated files differ, and runs all three.
-
-## Claude Artifact
-
-The storefront is also a private Claude Artifact: https://claude.ai/artifact/XGKwxNkWwM2qR41G74qdiv. It is a snapshot. After a change, rebuild, run `python3 artifact.py` and publish `artifact/site/` in the two batches listed in `artifact/publish.json` (details in `CLAUDE.md`).
-
-## Brand
-
-The palette, type, wordmark and voice shared with the rest of AXIOM are in `../DESIGN.md` and `../SOUL.md`. This storefront is the variant on light ground; DESIGN.md lists its colours.
+Edit `app.js`, `site.css`, `template.html` and `data.json`. Working rules are in `CLAUDE.md`, the design language in `design.md`, the history in `QA.md`. The site before this one is in git history (commit d9d6ef2).

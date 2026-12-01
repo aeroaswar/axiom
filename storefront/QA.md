@@ -150,3 +150,19 @@
 - Product page: photograph, name, the guide's one-sentence summary, sizes and the order button in one 1440×900 view. Evidence, Half-life and Route join the facts; the tabs are gone.
 - `qa/check-quiet.cjs` covers each. All checks pass on the served site and the standalone file.
 - Handling says pen: the 66 pen compounds (product and compound pages) and the FAQ read "Supplied as a ready solution in a sealed pen" with the guide's storage line and "Do not shake". The freeze-dried, reconstitution and vial-wall steps are gone, as pens ship ready to use. "Lyophilised lots" on The standard reads "Lots", and "in one vial" reads "in one pen" for Tri-Heal and SSM.
+
+## Layout, with apple-look — December 1
+
+- Order form: pathways disclose progressively, with the search sticky under the header and "2 chosen" on closed pathways. Phone page 10,223px → about 3,000px; the first size moved from about 700px to the first screen at every width. The pathway chips are gone.
+- Compound pages open with the photograph and Order this compound, which was in the second-to-last section (now about 400px down on desktop).
+- Reading pages share one label and one content column (content started at five different places). FAQ answers and arrows sit together.
+- Product pages keep two columns down to 701px: on a 768px tablet the order button moved from 1,285px to about 640px.
+- Headers are shorter and say the title once. The phone catalogue's count and sort share a line.
+- `qa/check-quiet.cjs` checks the first action, the shared column and the order form's length at four widths.
+
+## Rebuilt — December 1
+
+- The site is rebuilt around one page per compound and an order panel on every page, and replaces the earlier one (140 product and guide pages, a separate order form, five stylesheets). `app.js` 27 KB, `site.css` 18 KB, `data.js` 64 KB; the earlier site had 183 KB of CSS.
+- `qa/check-site.cjs` replaces the five earlier checks: all 70 compounds and 88 lots, every page's wording and links, the exact WhatsApp message, all 88 lots read by the invoice builder, old addresses, search and Back, targets, contrast, sizes and overflow at six widths, and 200% text. It passes on the served site and the standalone file.
+- Not carried over: saved products, sorting, pathway numbers, the photo grid, and the guide's "citation that resolves" line, which was not true of its pages.
+- The price list, SKU and wording guards were tested by breaking each.

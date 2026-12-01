@@ -14,44 +14,48 @@ Version 1.0 · 2026-12-01 · written with the app-genre skill. Read this before 
 - Category leaders have not been studied for this version; do that before changing the gap.
 
 ## 3. Tokens
+All in `site.css`'s `:root`.
 | Token | Value | Meaning |
 | --- | --- | --- |
-| canvas | `#efeee8` paper, `#e5dcd1` limestone | background |
-| ink | `#1b1b16` | text, primary button, selected size |
-| muted | `#4c473e` on limestone, `#666259` on paper | secondary text, at least 4.5:1 |
-| accent | `#7a5a35` on light, `#c3a078` on charcoal | only what can be acted on, or is current: links, hover, focus, the current page |
+| paper, stone, raise | `#efeee8`, `#e5dcd1`, `#f7f5ef` | page; hero and footer; order panel and fields |
+| ink | `#1b1b16` | text, primary button, chosen size |
+| muted | `#57524a` | secondary text, at least 4.5:1 on all three grounds |
+| bronze | `#7a5a35` | hover on things that can be acted on |
+- One continuous light: nothing jumps from light to dark. There is no dark mode: a known gap.
 - Errors are said in words beside the field, never by colour alone.
-- **One continuous light.** Header, page, closing band and footer are paper or limestone; charcoal is kept for ink, the primary button and the pens, so nothing jumps from light to dark. The closing band appears only on reading pages, never where people choose. There is no dark mode: a known gap, as the photographs set a light ground.
-- Type: Inter, weights 400, 500 and 600 (700 on the WhatsApp button). Sizes are `typescale.py`'s 12, 14, 16, 20, 24, 32 and 44px, in rem, plus hand-set display sizes. The build snaps `base.css` to it and stops if a sheet leaves it. The skill's house default, Geist, is not used: Inter and the drawn wordmark are the brand.
-- Tracking follows size: −0.045em the hero, −0.04em page titles, −0.03em headings, −0.015em small headings, 0 on labels. Labels, buttons and navigation are in sentence case, not capitals.
-- Square corners. One icon set (the line icons in `index.html`).
-- Targets are at least 44px (footer links are 32px with a mouse).
-- Glass on the header only. Content surfaces are solid.
+- Type: Inter, weights 400, 500 and 600. 12, 14, 16, 20, 24 and 32px in rem, plus display sizes. The skill's house default, Geist, is not used: Inter and the drawn wordmark are the brand. Tracking follows size.
+- Space 8, 16, 24, 32, 48, 72. Square corners. One set of line icons. Targets at least 44px.
+- Glass on the header only.
 
 ## 4. Motion
-Quiet tokens: default 1.0 / 0.30, no momentum, no win. In practice: press scales to 0.97 in 100ms, colours ease in 200ms, a page arrives with a 420ms fade and a photograph with 600ms, and nothing else moves. Going back returns to the same place on the page. Reduced motion: opacity instead of scale. Reduced transparency: a solid header. More contrast: darker secondary text and lines.
+Quiet tokens: press scales to 0.97 in 100ms, colours ease in 200ms, a page arrives with a 420ms fade, a photograph with 500ms, and the photograph beside a pathway cross-fades in 360ms. Nothing else moves, and choosing a size moves nothing. Back returns to the same place. Reduced motion: no fades, opacity for the press. Reduced transparency: a solid header. More contrast: darker secondary text and lines.
 
 ## 5. Voice
 Calm, exact, plain. English only; "Catalogue", never "Shop"; no prices.
-1. Empty: "Nothing saved yet. Tap the bookmark on a product to keep it here."
+1. Empty: "Nothing chosen yet. Tap a size to add it."
 2. Not found: "Nothing matches “zzzz”. Check the spelling, or search by abbreviation."
-3. Error: "This page did not load. Your order choices are safe. Check your connection, then try again."
+3. Copy failed: "This browser did not allow copying. Use Send on WhatsApp."
 4. Sent: "WhatsApp is opening with your order. Press send there to place it."
 5. Missing detail: "Add your name."
 
 ## 6. Designed states
 | State | Where | Action |
 | --- | --- | --- |
-| Empty | catalogue search and filters, saved, order sheet | one button, or tap a size |
-| Loading | page change: the page dims after a quarter second; photographs show their stone colour | none |
-| Error | a page that fails to load | Try again |
-| Win | order sent: one line under the button, no celebration | press send in WhatsApp |
+| Empty | the order; a search that finds nothing | tap a size; show all compounds |
+| Loading | photographs show their stone colour, then fade in | none |
+| Error | a missing name or confirmation, said beside it | the field takes focus |
+| Win | the order is ready: one line under the button | press send in WhatsApp |
 
 ## 7. The path
-1. **Find.** The catalogue shows three large photographs a row with the name, what it is and its sizes. Results change as you type; the address keeps the search.
-2. **Decide.** A product is one view: photograph, name, one sentence on what it is, sizes, one button. Facts follow underneath, then handling.
-3. **Order.** Order opens the form with that size added. Cards and product pages say what is already in the order.
+1. **Find.** Pathways with one photograph each and every compound as a row: name, what it is, sizes. Search filters as you type; the address keeps it.
+2. **Decide.** One page per compound. Photograph, name, one sentence, sizes; then evidence, handling, verification.
+3. **Order.** Tap a size anywhere. The bar shows what is chosen; the panel takes quantities and details and sends it.
 
-## 8. Out of bounds
+## 8. Layout (apple-look, `layout.md`)
+- Regular width (over 700px): one label column and one content column on reading pages; picture beside choice. Compact: one column.
+- The first thing to act on is on the first screen. Page titles are said once. Running text stays under 40rem.
+- Photographs of most compounds differ only by their label, so they are shown one per pathway, not as a grid.
+
+## 9. Out of bounds
 Capitals for labels, a promotion beside a choice, controls laid over a photograph before they are needed, numbers that count nothing (only the pathways are numbered, as in the price list), bronze as decoration, gradients on surfaces, hover zoom, entrance animation, emoji, purple, a second accent, pens cut out and floated on a background.
 One kept exception: the order sheet's faint bronze glow, which the owner asked to keep from the certificate sheet.
