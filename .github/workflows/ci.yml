@@ -66,6 +66,7 @@ jobs:
           node qa/check-hero.cjs
           node qa/check-showcase.cjs
           node qa/check-order.cjs
+          node qa/check-invoice.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-hero.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-showcase.cjs
           AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-order.cjs

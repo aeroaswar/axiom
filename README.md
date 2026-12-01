@@ -297,6 +297,12 @@ after a change, run `python3 invoice/artifact.py`. It writes the page without it
 skeleton to `invoice/artifact/index.html` (ignored by git); publish that file to the same URL
 with `downloads` declared.
 
+*WhatsApp order*: paste the message a client sends from the storefront's order form and the invoice
+fills in, with name, phone, address and every line at its catalogue price. The text may have lost its
+`*` marks or list numbers on the way. Anything missing or unplaced is listed, unplaced rows go in at
+Rp 0, and *Undo import* restores the invoice. `storefront/qa/check-invoice.cjs` sends every lot from
+the order form through it.
+
 *Import order form PDF* (or dropping the PDF on the page) fills an invoice from a client's
 filled-in `business-proposal/AXIOM-Order-Form.pdf`. It reads the form's fields, so it handles
 forms filled on an iPhone, in Preview or in Acrobat, but not a printed-and-scanned one. Name,

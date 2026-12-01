@@ -48,6 +48,7 @@ This is a static HTML/CSS/JavaScript storefront with hash routing and Python bui
 | `qa/check-hero.cjs` | Browser checks: light limestone hero, three product photographs that load, align and stay still, route remount, no overflow |
 | `qa/browser.cjs` | Shared Playwright setup and route helpers for the QA scripts |
 | `qa/check-order.cjs` | Browser checks: every lot on the order form, quantities, search, required fields, the exact WhatsApp message (never sent), no personal details stored, phone bar, touch targets, header at every width |
+| `qa/check-invoice.cjs` | The order form's WhatsApp message, with every lot, pasted into `invoice/axiom-invoice-a4.html`: lines, prices, client and warnings. Changing the message in `design.js` means changing `waParse` there |
 | `qa/check-showcase.cjs` | Browser checks: every route free of price, basket, certificate, account, subscription and Indonesia wording and of links to removed routes; order links open the order form with the chosen size (product page, phone order bar, compound guide) |
 
 Edit source files, then rebuild. Direct edits to generated files are overwritten. For changes to core application behavior, inspect how `build.py` extracts the app from `reference.html` before selecting the appropriate source change.
@@ -89,6 +90,7 @@ AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-hero.cjs
 node qa/check-showcase.cjs
 AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-showcase.cjs
 node qa/check-order.cjs
+node qa/check-invoice.cjs
 AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-order.cjs
 ```
 
