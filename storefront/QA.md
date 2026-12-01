@@ -126,3 +126,4 @@
 - New page `#/order` (`order_form.py`, `design.js`): all 91 lots as buttons by pathway, with search and filters. The order sheet holds quantities, name, phone, address, notes and the research-use confirmation, then sends one WhatsApp message or copies it. No prices. In the header with a count, the footer, the contact page, the homepage and every product page ("Add to the order form").
 - Name and, when the order has a compound, the research-use confirmation are required. Personal details stay in memory and never reach browser storage.
 - `qa/check-order.cjs` covers it on the served site and the standalone file. 158 → 159 templates.
+- Merged the base's newer dosage guide (#61–#63): evidence labels change on 32 compounds ("Approved as a brand-name medicine", "A medicine in some countries", "Supplement or cosmetic, not a medicine") and three summaries are reworded. No dosing text comes with it.

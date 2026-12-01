@@ -33,6 +33,8 @@ ALIASES = {
 
 # Guide summaries that state how often to inject (Semaglutide, Cagrilintide, Retatrutide, Tirzepatide, CJC-1295 with DAC, Tesamorelin). The storefront gives no usage guidance, so these read without it.
 SUMMARIES = {
+    # Not an interval: the guide's 'The research below' has nothing below it on a product page.
+    'adamax-1032-da': 'A different blend from plain Adamax, named by its molecular weight: 1032 Da. Same family, a modified Semax built to last longer. The research is for the Adamax family, not this blend on its own.',
     'cagrilintide': "A long-acting copy of amylin, the hormone that tells you you've had enough. It's usually studied alongside a GLP-1 rather than on its own.",
     'retatrutide': "Aimed at three appetite and metabolism switches instead of two. It's the newest of this family and, so far, the strongest in trials.",
     'tirzepatide': 'Copies two gut hormones. It slows how fast your stomach empties and turns down appetite, so you eat less without white-knuckling it.',
