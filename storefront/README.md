@@ -19,7 +19,7 @@ Visit http://127.0.0.1:8765.
 - Compound labels retain the catalogue names and first-variant quantities. VIP was regenerated to correct its spelling.
 - The stone band fades smoothly into charcoal. The footer is plain charcoal with one small wordmark, aligned links and compact spacing.
 - No text is smaller than 11px (`build.py` raises smaller sizes in `base.css` and stops the build if a source stylesheet declares one), and text meets 4.5:1 contrast; on ivory the secondary grey is `#666259`.
-- The storefront is a showcase in English: the catalogue, product pages and the compound guide. There are no prices, basket, plans, accounts, certificates, price list or legal pages. Every product page, phone order bar and compound guide lot orders on WhatsApp with the product and size written into the message. `showcase.py` makes these changes at build time.
+- The storefront is a showcase in English: the catalogue, product pages and the compound guide. There are no prices, basket, plans, accounts, certificates, price list or legal pages. Every product page, phone order bar and compound guide lot opens the order form with that size added; the form sends one WhatsApp message with the whole order. `showcase.py` makes these changes at build time.
 - The demo notice sits in the top ribbon, never over content. On phones, product pages show an order bar with the chosen size until the order box is on screen.
 - The wordmark is the drawing from the supplied reference storefront, not the repository's master path in `../business-proposal/assets/logo/`; see `../DESIGN.md`.
 - Product names, labels and 159 templates are preserved.

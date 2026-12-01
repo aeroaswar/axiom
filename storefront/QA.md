@@ -127,3 +127,6 @@
 - Name and, when the order has a compound, the research-use confirmation are required. Personal details stay in memory and never reach browser storage.
 - `qa/check-order.cjs` covers it on the served site and the standalone file. 158 → 159 templates.
 - Merged the base's newer dosage guide (#61–#63): evidence labels change on 32 compounds ("Approved as a brand-name medicine", "A medicine in some countries", "Supplement or cosmetic, not a medicine") and three summaries are reworded. No dosing text comes with it.
+- Order on WhatsApp (product pages, phone bar) and Order (compound guide) open the order form with the size added and the order on screen, instead of WhatsApp; only the form opens WhatsApp. The button labels are bold, and the chosen items and typed details are bold in the message (`*…*`).
+- Presentation reads Pen instead of "Vial + pen" (facts list, under the sizes, compound guide tables) and "Vial size" reads Pen size; the Verification and Cold chain rows and the "· Cold chain" notes are gone. "Supplied lyophilised in a sealed vial with a reusable injection pen" reads "Supplied as a pen"; the Handling text is unchanged.
+- Devices left the order form (88 lots); their pages open WhatsApp with the device named. The order sheet scrolls above its own footer, so Send no longer covers the Notes field.

@@ -8,9 +8,6 @@
   var idr = function (n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); };
   var planNet = function (list, pct) { return Math.round(list * (1 - pct / 100) / 1000) * 1000; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  // Orders happen in a WhatsApp chat; the message names the product and the chosen size (showcase.py mirrors this).
-  var orderSubject = function (p, v) { return !v || !v.dose ? p.name : p.name + (p.kind === 'peptide' ? ' ' + v.dose : ' (' + v.dose + ')'); };
-  var orderLink = function (p, v) { return 'https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + orderSubject(p, v) + '.'); };
   var icon = function (n) { return '<svg class="ic-sv" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var fmtDate = function (d) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -415,11 +412,11 @@
     var how = form.querySelector('.how') ? form.querySelector('.how').outerHTML : '';
     function draw() {
       var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;
-      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Vial size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
+      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
-      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') + (v.cold ? ' · Cold chain' : '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add=' + v.sku + '">Add to the order form ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a></div>';
-      h += '<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p>';
+      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') : '') + '</p>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order ' + (p.kind === 'peptide' ? 'href="#/order?add=' + v.sku + '"' : 'target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + p.name + ' (' + v.dose + ').') + '"') + '>' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<p class="note order-help">' + (p.kind === 'peptide' ? 'Opens the order form with this size added. You send the order on WhatsApp.' : 'The message names what you chose. AXIOM confirms the details in the chat.') + '</p>';
       form.innerHTML = h;
     }
     function key() { return st.sku + '|' + st.plan + '|' + st.days + '|' + st.qty; }

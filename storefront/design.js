@@ -48,8 +48,8 @@ window.addEventListener('axiom:route', function (event) {
   }
 });
 
-// Mobile order bar: mirrors the product's chosen size while the order box is out of view, and orders through
-// the box's own WhatsApp link so the size and the message stay in one place.
+// Mobile order bar: mirrors the product's chosen size while the order box is out of view, and opens the order form
+// through the box's own link so the size stays in one place.
 (function () {
   var disposeBar = function () {};
   window.addEventListener('axiom:route', function () {
@@ -59,7 +59,7 @@ window.addEventListener('axiom:route', function (event) {
     if (!buy) return;
     var bar = document.createElement('div');
     bar.className = 'buy-bar is-off';
-    bar.innerHTML = '<div class="bb-info"><span class="bb-size"></span><span class="bb-name"></span></div><a class="bb-add" target="_blank" rel="noopener">Order on WhatsApp</a>';
+    bar.innerHTML = '<div class="bb-info"><span class="bb-size"></span><span class="bb-name"></span></div><a class="bb-add">Order on WhatsApp</a>';
     main.appendChild(bar);
     var size = bar.querySelector('.bb-size'), name = bar.querySelector('.bb-name'), order = bar.querySelector('.bb-add');
     var heading = main.querySelector('.prod-head h1');
@@ -69,7 +69,7 @@ window.addEventListener('axiom:route', function (event) {
       var chosen = buy.querySelector('.size.on .d'), link = buy.querySelector('[data-order]');
       size.textContent = chosen ? chosen.textContent : '';
       name.textContent = heading ? heading.textContent.trim() : '';
-      if (link) order.href = link.href;
+      if (link) { order.setAttribute('href', link.getAttribute('href')); order.target = link.target; order.rel = link.rel; }
       var show = phone.matches && !boxVisible && !!link;
       bar.classList.toggle('is-off', !show);
       bar.setAttribute('aria-hidden', String(!show));
@@ -112,7 +112,7 @@ window.addEventListener('axiom:route', function (event) {
   try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   function known() {
     var skus = {};
-    window.__DATA.products.forEach(function (p) { p.variants.forEach(function (v) { skus[v.sku] = true; }); });
+    window.__DATA.products.forEach(function (p) { if (p.kind === 'peptide') p.variants.forEach(function (v) { skus[v.sku] = true; }); });
     return skus;
   }
   var skus = known();
@@ -131,18 +131,24 @@ window.addEventListener('axiom:route', function (event) {
     document.querySelectorAll('[data-order-count]').forEach(function (el) { el.textContent = total() || ''; });
   }
   badge();
-  // Product pages: "Add to the order form" lands here with the size, once.
+  // "Order on WhatsApp" on a product page (and "Order" in the compound guide) lands here with the size, added once.
   function takeAdded() {
     var m = location.hash.match(/^#\/order\?add=([a-z0-9-]+)$/i);
-    if (!m) return;
+    if (!m) return false;
     if (!order[m[1]]) set(m[1], 1);
     try { history.replaceState(null, '', '#/order'); } catch (e) {}
+    return true;
   }
   var dispose = function () {};
   window.addEventListener('axiom:route', function (event) {
     dispose();
     dispose = function () {};
-    if (event.detail.key === 'order') { takeAdded(); mount(); }
+    if (event.detail.key === 'order') {
+      var added = takeAdded();
+      mount();
+      // Someone who just chose a size sees their order, not the top of the list.
+      if (added) document.querySelector('.of-order').scrollIntoView({behavior:'instant'});
+    }
     badge();
   });
 
@@ -155,7 +161,7 @@ window.addEventListener('axiom:route', function (event) {
 
     // ---------- what is chosen ----------
     function chosen() { return sizes.filter(function (el) { return order[el.dataset.sku]; }); }
-    function needsConfirm() { return chosen().some(function (el) { return el.dataset.kind === 'peptide'; }); }
+    function needsConfirm() { return chosen().length > 0; }
     function paintSize(el) {
       var n = order[el.dataset.sku] || 0, count = el.querySelector('.of-n');
       el.classList.toggle('on', n > 0);
@@ -274,13 +280,15 @@ window.addEventListener('axiom:route', function (event) {
               problem('name', form.elements.name, details.name.trim() ? '' : 'Add your name.'),
               problem('ruo', ruo, !needsConfirm() || details.ruo ? '' : 'Confirm the order is for research use only.')].filter(Boolean);
     }
+    // What the client chose and typed is bold in the chat: WhatsApp reads *text* as bold.
+    function bold(text) { return '*' + text.replace(/\*/g, '') + '*'; }
     function message() {
       var text = ['Hello AXIOM, I would like to order:', ''];
-      chosen().forEach(function (el, i) { text.push((i + 1) + '. ' + el.dataset.line + ' × ' + order[el.dataset.sku]); });
+      chosen().forEach(function (el, i) { text.push((i + 1) + '. ' + bold(el.dataset.line + ' × ' + order[el.dataset.sku])); });
       text.push('');
       [['Name', 'name'], ['Phone', 'phone'], ['Address', 'address'], ['Notes', 'notes']].forEach(function (d) {
         var value = details[d[1]].trim().replace(/\s*\n\s*/g, ', ');
-        if (value) text.push(d[0] + ': ' + value);
+        if (value) text.push(d[0] + ': ' + bold(value));
       });
       if (needsConfirm()) text.push('', 'I confirm this order is for research use only.');
       return text.join('\n');

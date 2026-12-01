@@ -34,6 +34,10 @@ def must_sub(pattern, repl, text, where='', flags=re.S):
 
 
 # ---------- ordering ----------
+FORM_HELP = 'Opens the order form with this size added. You send the order on WhatsApp.'
+CHAT_HELP = 'The message names what you chose. AXIOM confirms the details in the chat.'
+
+
 def order_subject(product, variant):
     """The words a WhatsApp order names: a peptide by its dose, a device by its option in brackets."""
     if not variant or not variant.get('dose'): return product['name']
@@ -44,43 +48,53 @@ def order_link(whatsapp, product, variant):
     return f'https://wa.me/{whatsapp}?text=' + quote('Hello AXIOM, I would like to order ' + order_subject(product, variant) + '.')
 
 
+def presentation(content):
+    """What the client receives, as the storefront names it: data.json's 'Vial + pen' is a Pen."""
+    return 'Pen' if content == 'Vial + pen' else content
+
+
+def form_link(variant):
+    """The order form with this size added (design.js reads it)."""
+    return f'#/order?add={variant["sku"]}'
+
+
+def order_button(whatsapp, product, variant):
+    """Compounds order through the form. Devices are not on it, so theirs opens the chat with the device named."""
+    href = form_link(variant) + '"' if product['kind'] == 'peptide' else order_link(whatsapp, product, variant) + '" target="_blank" rel="noopener"'
+    return f'<a class="btn btn-solid" data-order href="{href}>{WA_ICON} Order on WhatsApp</a>'
+
+
 def order_box(whatsapp, product):
     """The product page's order box before app.js takes over: the same markup its draw() produces."""
     variants, first = product['variants'], product['variants'][0]
-    label = ('Bottle size' if first['content'] == 'Nasal spray' else 'Vial size') if product['kind'] == 'peptide' else 'Option'
+    label = ('Bottle size' if first['content'] == 'Nasal spray' else 'Pen size') if product['kind'] == 'peptide' else 'Option'
     sizes = ''.join(f'<button type="button" role="radio" data-sku="{v["sku"]}" aria-checked="{"true" if v is first else "false"}" '
                     f'class="size{" on" if v is first else ""}"><span class="d">{v["dose"]}</span></button>' for v in variants)
     return (f'<form class="buy-form" aria-label="Order"><span class="lab" id="size-label">{label}</span>'
             f'<div class="sizes" role="radiogroup" aria-labelledby="size-label">{sizes}</div>'
-            + (f'<p class="order-note">{first["content"]}{" · Cold chain" if first.get("cold") else ""}</p>' if product['kind'] == 'peptide' else '<p class="order-note"></p>') +
-            f'<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="{order_link(whatsapp, product, first)}">{WA_ICON} Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add={first["sku"]}">Add to the order form {ARROW}</a></div>'
-            f'<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p></form>')
+            + (f'<p class="order-note">{presentation(first["content"])}</p>' if product['kind'] == 'peptide' else '<p class="order-note"></p>') +
+            f'<div class="buy-foot">{order_button(whatsapp, product, first)}</div>'
+            f'<p class="note order-help">{FORM_HELP if product["kind"] == "peptide" else CHAT_HELP}</p></form>')
 
 
 # ---------- the app ----------
 APP_DRAW = r'''    function draw() {
       var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;
-      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Vial size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
+      var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Pen size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
-      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') + (v.cold ? ' · Cold chain' : '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add=' + v.sku + '">Add to the order form ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a></div>';
-      h += '<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p>';
+      h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') : '') + '</p>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order ' + (p.kind === 'peptide' ? 'href="#/order?add=' + v.sku + '"' : 'target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + p.name + ' (' + v.dose + ').') + '"') + '>' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<p class="note order-help">' + (p.kind === 'peptide' ? 'FORM_HELP' : 'CHAT_HELP') + '</p>';
       form.innerHTML = h;
     }
 '''
 
-ORDER_HELPERS = r'''  // Orders happen in a WhatsApp chat; the message names the product and the chosen size (showcase.py mirrors this).
-  var orderSubject = function (p, v) { return !v || !v.dose ? p.name : p.name + (p.kind === 'peptide' ? ' ' + v.dose : ' (' + v.dose + ')'); };
-  var orderLink = function (p, v) { return 'https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent('Hello AXIOM, I would like to order ' + orderSubject(p, v) + '.'); };
-'''
-
 
 def patch_app(app):
-    app = must(app, "  var icon = function (n)", ORDER_HELPERS + "  var icon = function (n)", 1, 'app')
     # Product page: sizes and the WhatsApp order button in place of price, plans, quantity and Add to basket.
     start = app.index("    function draw() {\n      var v = p.variants.find(function (x) { return x.sku === st.sku; }) || firstOpen;")
     end = app.index("    function key() {", start)
-    app = app[:start] + APP_DRAW + app[end:]
+    app = app[:start] + APP_DRAW.replace('FORM_HELP', FORM_HELP).replace('CHAT_HELP', CHAT_HELP) + app[end:]
     # The certificate mark on cards and the price list link beside the shop count.
     app = must(app, "if (p && p.coa && p.coa.length && !c.querySelector('.coa-mark'))", "if (false)", 1, 'app card mark')
     app = must(app, " + '<a class=\"tlink pl\" href=\"#/price-list\">Printable price list ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a>'", "", 1, 'app shop count')
@@ -106,7 +120,7 @@ def client_data(data):
     out = {k: v for k, v in data.items() if k not in ('ppn', 'delivery', 'sla', 'cutoff')}
     out['tiers'] = []
     out['products'] = [{**{k: v for k, v in p.items() if k != 'coa'}, 'cls': p['cls'] and p['cls'].replace('composition per lot CoA', 'composition tested per lot'),
-                        'variants': [{k: v for k, v in x.items() if k not in ('price_idr', 'available')} for x in p['variants']]}
+                        'variants': [{**{k: v for k, v in x.items() if k not in ('price_idr', 'available', 'cold')}, 'content': presentation(x['content'])} for x in p['variants']]}
                        for p in data['products']]
     return out
 
@@ -124,8 +138,8 @@ def card(markup, by_slug):
     return markup.replace(' data-priced="1"', '')
 
 
-def compound_rows(markup, whatsapp, product, where):
-    """Compound guide dose rows: no stock column; each lot orders on WhatsApp."""
+def compound_rows(markup, product, where):
+    """Compound guide dose rows: no stock column; each lot opens the order form with that size added."""
     markup = must(markup, '<th scope="col">Availability</th>', '', 1, where)
     markup = must(markup, '<span class="sr-only">Add to basket</span>', '<span class="sr-only">Order</span>', 1, where)
     by_dose = {v['dose']: v for v in product['variants']}
@@ -133,13 +147,14 @@ def compound_rows(markup, whatsapp, product, where):
         dose = m[1].replace('<!-- -->', '')
         v = by_dose.get(dose)
         if not v: raise SystemExit(f'{where}: no {dose} lot in data.json')
-        return (f'<tr><td class="dose">{m[1]}</td><td>{m[2]}</td><td class="n"><a class="tlink" target="_blank" rel="noopener" '
-                f'href="{order_link(whatsapp, product, v)}">Order {ARROW}</a></td></tr>')
+        return (f'<tr><td class="dose">{m[1]}</td><td>{presentation(v["content"])}</td><td class="n"><a class="tlink" '
+                f'href="{form_link(v)}">Order {ARROW}</a></td></tr>')
     markup = must_sub(r'<tr><td class="dose">(.*?)</td><td>(.*?)</td><td><span class="avail[^"]*">.*?</td><td class="n"><form\b.*?</form></td></tr>', row, markup, where)
     return markup.replace('<p class="note" style="margin-top:16px">None available. Request it and be told when it is back.</p>', '')
 
 
 SENTENCES = [
+    ('Supplied lyophilised in a sealed vial with a reusable injection pen', 'Supplied as a pen'),
     (', HPLC/MS verified, with a Certificate of Analysis per lot.', ', HPLC/MS verified per lot.'),
     ('composition per lot CoA', 'composition tested per lot'),
     (' They are priced openly and can be requested without an acknowledgement.', ''),
@@ -162,9 +177,14 @@ def strip_commerce(pages, data):
             markup = must_sub(r'<form class="buy-form"[^>]*>.*?</form>', lambda m: order_box(whatsapp, product), markup, key)
             markup = re.sub(r'<div class="prod-sec" id="coa">.*?(?=<div class="prod-sec")', '', markup, flags=re.S)
             markup = re.sub(r'<a href="#coa">.*?</a>', '', markup, flags=re.S)
+            # The facts list names the presentation only; peptides drop their Verification and Cold chain rows.
+            markup = markup.replace('<dt>Presentation</dt><dd>Vial + pen</dd>', '<dt>Presentation</dt><dd>Pen</dd>')
+            if product['kind'] == 'peptide':
+                markup = must_sub(r'<div class="r"><dt>Verification</dt><dd>[^<]*</dd></div>', '', markup, key)
+                markup = re.sub(r'<div class="r"><dt>Cold chain</dt><dd>[^<]*</dd></div>', '', markup)
         if key.startswith('compound-') and key[9:] in by_slug:
             product = by_slug[key[9:]]
-            markup = compound_rows(markup, whatsapp, product, key)
+            markup = compound_rows(markup, product, key)
             markup = must(markup, '<h2>Request</h2></div><div class="cp-body"><p>Add a lot to the basket and request a quote. The quote is priced from the same list as this page, and sending it remains AXIOM&#x27;s act.</p>',
                           '<h2>Order</h2></div><div class="cp-body"><p>Choose a lot on the product page, or message AXIOM on WhatsApp. Every order is confirmed in the chat.</p>', 1, key)
             markup = must_sub(r'<a class="tlink" href="#/request">Open the basket.*?</a>', f'<a class="tlink" target="_blank" rel="noopener" href="{order_link(whatsapp, product, None)}">Ask on WhatsApp {ARROW}</a>', markup, key)

@@ -15,8 +15,8 @@ const page=await desktop.newPage();page.on('pageerror',e=>errors.push(e.message)
 await page.goto(URL_);await page.waitForTimeout(400);
 await page.evaluate(()=>localStorage.removeItem('axiom-design-order'));await page.reload();await page.waitForTimeout(400);
 await go(page,'/order');
-// Every lot in the catalogue is offered, once.
-const lots=await page.evaluate(()=>({form:[...document.querySelectorAll('.of-size')].map(e=>e.dataset.sku).sort(),data:window.__DATA.products.flatMap(p=>p.variants.map(v=>v.sku)).sort()}));
+// Every compound lot in the catalogue is offered, once; devices are not.
+const lots=await page.evaluate(()=>({form:[...document.querySelectorAll('.of-size')].map(e=>e.dataset.sku).sort(),data:window.__DATA.products.filter(p=>p.kind==='peptide').flatMap(p=>p.variants.map(v=>v.sku)).sort()}));
 assert.deepEqual(lots.form,lots.data,'every lot is on the form');
 const pick=sku=>page.locator(`.of-size[data-sku="${sku}"] .of-pick`);
 const step=(sku,d)=>page.locator(`.of-size[data-sku="${sku}"] .of-step[data-step="${d}"]`);
@@ -27,7 +27,7 @@ assert.equal(await page.locator('#of-err-lines').textContent(),'Choose at least 
 assert.equal(await page.locator('#of-err-name').textContent(),'Add your name.');
 // Choosing, counting and removing, from the list and from the order.
 await pick('reta10').click();await step('reta10',1).click();await step('reta10',1).click();
-await pick('mask').click();
+await pick('klowc100').click();
 assert.equal((await lines())[0],'Retatrutide 10 mg x3');
 await page.locator('.of-lines li').first().locator('[data-step="-1"]').click();
 assert.equal((await lines())[0],'Retatrutide 10 mg x2');
@@ -41,8 +41,9 @@ await page.locator('#of-q').fill('wolverine');
 assert.deepEqual(await page.locator('.of-row:visible .of-name').allTextContents(),['BPC-157 + TB-500 (Wolverine)']);
 await page.locator('#of-q').fill('zzzz');assert.ok(await page.locator('.of-none').isVisible());
 await page.locator('[data-of-reset]').click();
-await page.locator('[data-of-filter="therapy"]').click();
-assert.equal(await page.locator('.of-row:visible').count(),3,'devices');
+assert.equal(await page.locator('[data-of-filter="therapy"]').count(),0,'no devices filter');
+await page.locator('[data-of-filter="immune"]').click();
+assert.equal(await page.locator('.of-row:visible').count(),await page.evaluate(()=>window.__DATA.products.filter(p=>p.pathway==='immune').length),'one pathway');
 await page.locator('[data-of-filter=""]').click();
 // The confirmation is needed, then the message says what was chosen.
 await page.locator('#of-name').fill('Test Client');
@@ -56,9 +57,11 @@ const [chat]=await Promise.all([desktop.waitForEvent('page'),page.locator('.of-s
 await chat.waitForLoadState();
 const url=new URL(opened[0]);
 assert.equal(url.pathname,'/628128573396');
-assert.equal(url.searchParams.get('text'),['Hello AXIOM, I would like to order:','',...before.map((l,i)=>`${i+1}. ${l.replace(/ x(\d+)$/,' × $1')}`),'','Name: Test Client','Address: Line one, Line two','','I confirm this order is for research use only.'].join('\n'));
-assert.ok(before.includes('Red Light Therapy Mask (Face - LED array) x1'));
+assert.equal(url.searchParams.get('text'),['Hello AXIOM, I would like to order:','',...before.map((l,i)=>`${i+1}. *${l.replace(/ x(\d+)$/,' × $1')}*`),'','Name: *Test Client*','Address: *Line one, Line two*','','I confirm this order is for research use only.'].join('\n'));
+assert.ok(before.includes('KLOW-C (KLOW + Cartalax) x1')||before.includes('KLOW-C (KLOW + Cartalax) 100 mg x1'));
 await chat.close();
+// A device kept from an earlier visit is dropped rather than sent or counted.
+await page.evaluate(()=>{const o=JSON.parse(localStorage['axiom-design-order']);o.mask=2;localStorage['axiom-design-order']=JSON.stringify(o);});
 // Choices survive a reload and reach the header; personal details are not stored anywhere.
 const stored=await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}));
 assert.ok(!/Test Client|Line one/.test(stored),'no personal details in browser storage');
@@ -68,14 +71,23 @@ assert.equal(await page.locator('#of-name').inputValue(),'','details do not');
 assert.equal(await page.locator('.site-nav [data-order-count]').textContent(),String(before.reduce((n,l)=>n+Number(l.match(/x(\d+)$/)[1]),0)));
 assert.ok(await page.locator('.of-send').evaluate(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('.of-send')===b;}),'Send is on screen without scrolling');
 await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(300);await page.screenshot({path:shot('order-desktop.png')});
-// A devices-only order needs no research-use line.
-await page.locator('[data-of-clear]').click();await pick('mat').click();
-assert.equal(await page.locator('.of-confirm').isVisible(),false);
+// The sheet's fields are never under its footer: the empty sheet fits a short window, a long order scrolls above it.
+await page.locator('[data-of-clear]').click();
+const sheet=()=>page.evaluate(()=>{const b=document.querySelector('.of-body'),f=document.querySelector('.of-foot');return {gap:Math.round(f.getBoundingClientRect().top-b.getBoundingClientRect().bottom),cut:b.scrollHeight-b.clientHeight,foot:Math.round(f.getBoundingClientRect().bottom-innerHeight)};});
+await page.setViewportSize({width:1000,height:650});await page.evaluate(()=>document.querySelector('.of-group ul').scrollIntoView({behavior:'instant'}));await page.waitForTimeout(300);
+let s=await sheet();assert.ok(s.gap>=0&&s.foot<=0,JSON.stringify(s));
+const notes=await page.evaluate(()=>document.querySelector('#of-notes').getBoundingClientRect().bottom<=document.querySelector('.of-foot').getBoundingClientRect().top);assert.ok(notes,'Notes sits clear of the footer');
+await page.screenshot({path:shot('order-short.png')});
+for(const sku of ['reta5','reta10','reta20','reta30','sema10','sema30']) await pick(sku).click();
+s=await sheet();assert.ok(s.gap>=0&&s.foot<=0&&s.cut>0,JSON.stringify(s));
+await page.screenshot({path:shot('order-short-full.png')});
+await page.setViewportSize({width:1440,height:900});await page.locator('[data-of-clear]').click();await pick('klowc100').click();
 // Product pages add the chosen size, once.
 await go(page,'/products/retatrutide');
 await page.locator('.buy .size').nth(2).click();
-await page.locator('[data-order-add]').click();await page.waitForTimeout(400);
-assert.deepEqual((await lines()).sort(),['Red Light Therapy Mat (Full-body - 660 + 850 nm) x1','Retatrutide 20 mg x1']);
+await page.locator('.buy [data-order]').click();await page.waitForTimeout(500);
+const landed=await page.locator('.of-order').evaluate(f=>f.getBoundingClientRect().top);assert.ok(landed>=60&&landed<200,`the order is on screen: ${landed}`);
+assert.deepEqual((await lines()).sort(),['KLOW-C (KLOW + Cartalax) 100 mg x1','Retatrutide 20 mg x1']);
 assert.equal(await page.evaluate(()=>location.hash),'#/order');
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=0,true,'no sideways scroll');
 // Widths: no sideways scroll, and the header stays on one line.
