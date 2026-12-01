@@ -327,7 +327,7 @@ the work is done.
   On hand is never edited directly, only moved. It can never go negative.
 - **Delivery is charged per consignment, and a consignment is a destination.** Each destination pays
   **Rp 100.000 per three units sent there, capped at Rp 300.000** — 1–3 units cost Rp 100.000, 4–6 cost
-  Rp 200.000, 7 or more cost Rp 300.000. **Units are quantities summed, not lines**: three vials on one
+  Rp 200.000, 7 or more cost Rp 300.000. **Units are quantities summed, not lines**: three pens on one
   line is three units. The cap is per destination, not per order, because each destination is a real
   courier run: one account sending three products to three of its branches pays three times, Rp 300.000,
   not the Rp 100.000 that three units to a single address would cost. Above nine units to one address
