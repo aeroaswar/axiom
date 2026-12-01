@@ -20,3 +20,6 @@ tsconfig.tsbuildinfo
 .look.mjs
 .keys.mjs
 invoice/artifact/
+
+# Local agent plugin state
+.omc/
