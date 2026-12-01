@@ -4,7 +4,7 @@
 const {launch,go,routes}=require('./browser.cjs');
 const assert=require('node:assert/strict');
 const URL=process.env.AXIOM_TEST_URL || 'http://127.0.0.1:8765/#/';
-const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|Jabodetabek|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|price list|sign in|checkout|apparel|\bmerch\b|\bshop\b|\bdevices?\b|red.light|leg compression/i;
+const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|Jabodetabek|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|price list|sign in|checkout|apparel|\bmerch\b|\bshop\b|\bvials?\b|lyophili|reconstitut|once mixed|\bdevices?\b|red.light|leg compression/i;
 const REMOVED=/^#\/(coas|how-to-read-a-coa|price-list|request|sign-in|account|console|process|terms|privacy|legal|merch)(\/|\?|$)/;
 const message=href=>decodeURIComponent(new URL_(href).searchParams.get('text')||'');
 const URL_=globalThis.URL;
@@ -40,6 +40,7 @@ assert.equal(await order.evaluate(a=>getComputedStyle(a).fontWeight),'700','bold
 const facts=await page.locator('.prod-sec#about .dl dt').allTextContents();
 assert.ok(!facts.includes('Verification')&&!facts.includes('Cold chain'),'no verification or cold chain rows');
 assert.equal(await page.locator('.buy .order-note').textContent(),'Pen');
+assert.ok((await page.locator('#handling').innerText()).includes('Supplied as a ready solution in a sealed pen. Keep it in the fridge, 2–8 °C.'),'handling for a ready pen');
 assert.ok((await page.locator('#about').innerText()).includes('Supplied as a pen, HPLC/MS verified per lot.'),'supplied as a pen');
 assert.equal(await page.locator('.buy [type=submit], .buy .qty, .buy .opts').count(),0,'no basket controls');
 // Compounds only: a device link opens the homepage, and nothing in the catalogue is a device.

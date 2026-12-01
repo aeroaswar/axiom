@@ -283,7 +283,7 @@ def strip_commerce(pages, data):
     pages['contact'] = edit_contact(pages['contact'], whatsapp)
     pages['faq'] = edit_faq(pages['faq'])
     count_lots(pages, data)
-    for key in pages: pages[key] = quiet(key, pages[key])
+    for key in pages: pages[key] = quiet(key, pen_handling(pages[key]))
     return pages
 
 
@@ -296,6 +296,23 @@ def quiet(key, s):
     s = re.sub(r'(<a class="pcard"[^>]*>(?:(?!</a>).)*?)<span class="no[^"]*">\d\d</span>', r'\1', s, flags=re.S)
     s = re.sub(r'(style="[^"]*font-size:)1[1-2](?:\.5)?px', r'\g<1>.75rem', s)
     return s
+
+
+# Pens ship ready to use, with the mixing water already in (dosage-guide/README.md), so nothing is mixed from a vial.
+VIAL = re.compile(r'\bvials?\b|lyophili|reconstitut|once mixed|freeze-dried', re.I)
+DRY = re.compile(r'Supplied lyophilised \(freeze-dried\)\. (.*?) ?For in-vitro work, reconstitute [^.]*? swirl until dissolved\. '
+                 r'Refrigerate \(2–8 °C\) once reconstituted and avoid repeated freeze–thaw\.', re.S)
+
+
+def pen_handling(s):
+    """Handling for a ready pen: the guide's storage line, without the mixing steps the reference wrote for vials."""
+    def ready(m):
+        keep = m[1].strip().replace('Store sealed at −20 °C and protect from light.', 'Keep it in the fridge, 2–8 °C. Don&#x27;t freeze it. Keep it out of the light.')
+        keep = keep.replace('Fridge, 2–8 °C, once mixed.', 'Fridge, 2–8 °C.').replace('Fridge once mixed.', 'Fridge, 2–8 °C.')
+        return f'Supplied as a ready solution in a sealed pen. {keep} Do not shake.'
+    s = DRY.sub(ready, s)
+    s = s.replace('of each in one vial.', 'of each in one pen.')
+    return s.replace('Lyophilised lots are stored and dispatched', 'Lots are stored and dispatched')
 
 
 def edit_products(s):
@@ -348,5 +365,7 @@ def check_links(pages, extra=()):
         if m: raise SystemExit(f'{key} still links to #/{m[1]}: {markup[max(0, m.start() - 80):m.end() + 40]}')
         for slug in re.findall(r'href="#/products/([a-z0-9-]+)"', markup):
             if 'product-' + slug not in pages: raise SystemExit(f'{key} links to #/products/{slug}, which the catalogue does not have')
+        m = VIAL.search(markup)
+        if m: raise SystemExit(f'{key} still describes a vial: {markup[max(0, m.start() - 90):m.end() + 60]}')
         m = NOT_CARRIED.search(re.sub(r'<[^>]+>', ' ', markup)) or re.search(r'kind=device', markup)
         if m: raise SystemExit(f'{key} still names a device: {markup[max(0, m.start() - 80):m.end() + 80] if "kind=" in m[0] else m[0]}')

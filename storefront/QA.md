@@ -149,3 +149,4 @@
 - Catalogue: three large photographs a row with the class line; results change as you type and the address keeps the search; no suggestion list over the results. Cards and product pages say what is already in the order.
 - Product page: photograph, name, the guide's one-sentence summary, sizes and the order button in one 1440×900 view. Evidence, Half-life and Route join the facts; the tabs are gone.
 - `qa/check-quiet.cjs` covers each. All checks pass on the served site and the standalone file.
+- Handling says pen: the 66 pen compounds (product and compound pages) and the FAQ read "Supplied as a ready solution in a sealed pen" with the guide's storage line and "Do not shake". The freeze-dried, reconstitution and vial-wall steps are gone, as pens ship ready to use. "Lyophilised lots" on The standard reads "Lots", and "in one vial" reads "in one pen" for Tri-Heal and SSM.
