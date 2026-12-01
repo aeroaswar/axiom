@@ -21,7 +21,6 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 HERE = Path(__file__).parent
-OUT = HERE.parent / "AXIOM-Order-Form.pdf"
 
 LABELS = {"name": "Name", "phone": "Phone Number", "address": "Address", "notes": "Notes",
           "ruo_confirm": "I confirm this order is for research use only"}
@@ -32,8 +31,9 @@ FIELD_PT = 11                          # one size for every typed answer
 # (Apple's renderer: 5.5pt over 10.7pt before; ~8pt over ~8.2pt with this drop).
 MULTILINE_DROP = 2.5
 INK_ON_FIELD = (0.027, 0.024, 0.020)  # --bg, dark text on the cream box
-DOT = "0.906 0.694 0.451"             # --accent-bright, the selected radio dot
-TICK = "0.027 0.024 0.020"            # --bg, the tick drawn on the cream square
+DOTS = {"dark": "0.906 0.694 0.451",  # --accent-bright on the dark page
+        "light": "0.486 0.298 0.141"} # --accent (#7C4C24), the light price list's bronze
+TICK = "0.027 0.024 0.020"            # --bg, the tick drawn on the cream / white square
 ACCENT_BORDER = 3 * 0.75               # skip the 3px accent rule on the box's left edge
 RADIO_FLAGS = 1 << 15                  # Radio; no NoToggleToOff, so tapping the chosen unit clears it
 
@@ -103,6 +103,9 @@ def form_xobject(doc, w, h, content):
 
 doc = pymupdf.open(HERE / "order-form.flat.pdf")
 spec = json.loads((HERE / "fields.json").read_text())
+THEME = spec.get("theme", "dark")
+DOT = DOTS[THEME]
+OUT = HERE.parent / ("AXIOM-Order-Form-Light.pdf" if THEME == "light" else "AXIOM-Order-Form.pdf")
 
 # ---- text fields ----
 text_fields = []
@@ -199,5 +202,5 @@ doc.set_metadata({
     "producer": "AXIOM",
 })
 doc.save(OUT, garbage=4, deflate=True)
-print(f"{OUT.name}: {len(doc)} page(s), {len(text_fields)} text fields, "
+print(f"{OUT.name} ({THEME}): {len(doc)} page(s), {len(text_fields)} text fields, "
       f"{len(groups)} unit groups, {len(spec['check'])} checkbox")
