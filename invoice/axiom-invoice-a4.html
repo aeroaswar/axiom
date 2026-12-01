@@ -324,11 +324,14 @@ body.capturing .sheets{transform:none!important}
   <div class="tag">AXIOM &middot; IDR &middot; A4</div>
 
   <fieldset>
-    <legend>Order form</legend>
+    <legend>Order</legend>
+    <label for="wa-text">WhatsApp order</label>
+    <textarea id="wa-text" placeholder="Paste the client&rsquo;s WhatsApp order here" spellcheck="false"></textarea>
+    <button class="btn" type="button" id="wa-read">Read WhatsApp order</button>
     <input type="file" id="of-file" accept="application/pdf,.pdf" hidden>
     <button class="btn" type="button" id="of-pick">Import order form PDF&hellip;</button>
-    <div class="hint" id="of-report">Fills in the client, address and line items from a filled-in
-      AXIOM order form. You can also drop the PDF anywhere on this page.</div>
+    <div class="hint" id="of-report">Fills in the client, address and line items from an order
+      sent by the website&rsquo;s order form, or from a filled-in PDF order form. You can also drop the PDF anywhere on this page.</div>
   </fieldset>
 
   <fieldset>
@@ -425,7 +428,7 @@ body.capturing .sheets{transform:none!important}
    AXIOM invoice builder
 
    The catalogue below is generated from invoice/AXIOM-Price-List-v1.0.pdf
-   (88 lots across 9 pathways) plus the device and apparel prices in
+   (88 lots across 9 pathways) plus the device prices in
    company-profile/index.html. Regenerate it when a new price list lands.
    Do NOT source it from archive/premium-hero/data.js or from
    business-proposal/axiom-pricelist-print.html — both carry superseded,
@@ -538,12 +541,10 @@ const CATALOG=[
   {n:"Testagen",s:"20 mg",p:3300000},
   {n:"Vesugen",s:"20 mg",p:3300000}
 ]},
-{g:"Devices & Apparel",i:[
+{g:"Devices",i:[
   {n:"Red Light Leg Compression System",s:"unit",p:6500000},
   {n:"Red Light Therapy Mat",s:"unit",p:5900000},
-  {n:"Red Light Therapy Mask",s:"unit",p:2400000},
-  {n:"AXIOM Hoodie",s:"unit",p:950000},
-  {n:"AXIOM Tee",s:"unit",p:450000}
+  {n:"Red Light Therapy Mask",s:"unit",p:2400000}
 ]}
 ];
 const A4 = 297 * 96 / 25.4;              /* 1122.52px — the printable sheet height */
@@ -1388,6 +1389,33 @@ function ofCompound(raw){
 }
 const ofSize = s => { const m = /^([\d.]+)\s*(mg|IU|mL)$/.exec(s || ""); return m ? {n:+m[1], u:m[2]} : null; };
 
+/* One order row, as a line item. Anything guessed or unplaced is reported, and unplaced rows go in at Rp 0. */
+function ofRow(tag, name, amt, unit, num, q, items, warn){
+  const lots = ofCompound(name);
+  const typed = name + (amt ? " " + amt + (unit ? " " + unit : "") : "");
+  if(!lots.length){
+    items.push({sel:"custom", n:name, s:amt ? amt + (unit ? " " + unit : "") : "", p:0, q, d:0});
+    warn.push(`${tag}: “${typed}” isn’t in the catalogue — added as a custom item at Rp 0. Pick the compound or type the price.`);
+    return;
+  }
+  let lot = null;
+  if(!isNaN(num)) lot = lots.find(l => { const z = ofSize(l.it.s); return z && z.n === num && (!unit || z.u === unit); })
+                     || lots.find(l => { const z = ofSize(l.it.s); return z && z.n === num; });
+  else if(lots.length === 1) lot = lots[0];
+  if(!lot){
+    const sizes = lots.map(l => l.it.s).join(", ");
+    items.push({sel:"custom", n:lots[0].n, s:amt ? amt + (unit ? " " + unit : "") : "", p:0, q, d:0});
+    warn.push(isNaN(num)
+      ? `${tag}: ${lots[0].n} comes in ${sizes} and the order gives no amount — added at Rp 0. Pick the lot.`
+      : `${tag}: ${lots[0].n} isn’t sold as ${amt}${unit ? " " + unit : ""} (lots: ${sizes}) — added at Rp 0. Pick the lot.`);
+    return;
+  }
+  const z = ofSize(lot.it.s);
+  if(unit && z && z.u !== unit) warn.push(`${tag}: the order says ${unit} but ${lot.it.n} is sold in ${z.u} — invoiced as ${lot.it.s}.`);
+  if(ofNorm(name) !== ofNorm(lot.it.n)) warn.push(`${tag}: read “${typed}” as ${lot.it.n} · ${lot.it.s}.`);
+  items.push({sel:lot.sel, n:lot.it.n, s:lot.it.s, p:lot.it.p, q, d:0});
+}
+
 function ofImport(f, fileName){
   const v = k => (f[k] && f[k].value) || "";
   const items = [], warn = [];
@@ -1406,29 +1434,7 @@ function ofImport(f, fileName){
     if(!(q > 0)){ warn.push(`${tag}: no quantity on the form — set to 1.`); q = 1; }
     if(!name){ warn.push(`${tag}: a size or quantity but no compound — skipped.`); continue; }
 
-    const lots = ofCompound(name);
-    const typed = name + (amt ? " " + amt + (unit ? " " + unit : "") : "");
-    if(!lots.length){
-      items.push({sel:"custom", n:name, s:amt ? amt + (unit ? " " + unit : "") : "", p:0, q, d:0});
-      warn.push(`${tag}: “${typed}” isn’t in the catalogue — added as a custom item at Rp 0. Pick the compound or type the price.`);
-      continue;
-    }
-    let lot = null;
-    if(!isNaN(num)) lot = lots.find(l => { const z = ofSize(l.it.s); return z && z.n === num && (!unit || z.u === unit); })
-                       || lots.find(l => { const z = ofSize(l.it.s); return z && z.n === num; });
-    else if(lots.length === 1) lot = lots[0];
-    if(!lot){
-      const sizes = lots.map(l => l.it.s).join(", ");
-      items.push({sel:"custom", n:lots[0].n, s:amt ? amt + (unit ? " " + unit : "") : "", p:0, q, d:0});
-      warn.push(isNaN(num)
-        ? `${tag}: ${lots[0].n} comes in ${sizes} and the form gives no amount — added at Rp 0. Pick the lot.`
-        : `${tag}: ${lots[0].n} isn’t sold as ${amt}${unit ? " " + unit : ""} (lots: ${sizes}) — added at Rp 0. Pick the lot.`);
-      continue;
-    }
-    const z = ofSize(lot.it.s);
-    if(unit && z && z.u !== unit) warn.push(`${tag}: the form ticks ${unit} but ${lot.it.n} is sold in ${z.u} — invoiced as ${lot.it.s}.`);
-    if(ofNorm(name) !== ofNorm(lot.it.n)) warn.push(`${tag}: read “${typed}” as ${lot.it.n} · ${lot.it.s}.`);
-    items.push({sel:lot.sel, n:lot.it.n, s:lot.it.s, p:lot.it.p, q, d:0});
+    ofRow(tag, name, amt, unit, num, q, items, warn);
   }
   return {items, warn, client:{name:v("name"), phone:v("phone"), addr:v("address")}, notes:v("notes"),
           ruo:!!v("ruo_confirm"), fileName};
@@ -1461,7 +1467,11 @@ async function ofLoad(file){
   }
   const o = ofImport(fields, file.name);
   if(!o.items.length && !o.client.name){ ofReport(`${esc(file.name)} is an AXIOM order form, but it’s empty.`, true); return; }
-  /* Import straight away and offer an undo: an Artifact never shows browser dialogs. */
+  ofApply(o, "The research-use box isn’t ticked as a form field. A tick drawn on with a pen or markup tool doesn’t register here — check the PDF itself.");
+}
+
+/* Import straight away and offer an undo: an Artifact never shows browser dialogs. */
+function ofApply(o, noRuo){
   const before = JSON.stringify(S);
   const prevName = S.client.name.trim();
 
@@ -1472,8 +1482,8 @@ async function ofLoad(file){
 
   const units = o.items.reduce((n, it) => n + it.q, 0);
   const warn = o.warn.slice();
-  if(!o.items.length) warn.push("No order rows on the form — line items left as they were.");
-  if(!o.ruo) warn.push("The research-use box isn’t ticked as a form field. A tick drawn on with a pen or markup tool doesn’t register here — check the PDF itself.");
+  if(!o.items.length) warn.push("No order rows — line items left as they were.");
+  if(!o.ruo) warn.push(noRuo);
   const list = [
     ...warn.map(w => `<li class="warn">${esc(w)}</li>`),
     o.notes ? `<li>Client note: <b>${esc(o.notes)}</b></li>` : ""
@@ -1488,6 +1498,82 @@ async function ofLoad(file){
     ofReport("Import undone.");
   });
 }
+
+/* ── WhatsApp order ────────────────────────────────────────────
+   Reads the message the website's order writes (storefront/app.js):
+
+     Hello AXIOM, I would like to order:
+
+     1. *Retatrutide 10 mg × 2*
+
+     Name: *…*   Phone: *…*   Address: *…*   Notes: *…*
+     I confirm this order is for research use only.
+
+   WhatsApp keeps or drops the * marks and the list numbers depending on where the
+   text is copied from, and a chat selection adds "[16:45, 1/12/2026] Name:", so all
+   of those are optional. A device page's one-line message is read too. */
+const WA_START = /I would like to order\b\s*:?/i;
+function waParse(text){
+  const clean = String(text || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\u00a0/g, " ").replace(/\r\n?/g, "\n").replace(/\*/g, "");
+  const orders = clean.split(/I would like to order\b\s*:?/i);
+  if(orders.length < 2) return null;
+  const items = [], warn = [], found = {Name:"", Phone:"", Address:"", Notes:""};
+  if(orders.length > 2) warn.push(`${orders.length - 1} orders in the pasted text — only the last one was read.`);
+  /* "order:" opens a list; a device page's "order X." is one item and needs no quantity. */
+  const listed = /I would like to order\s*:/i.test(clean);
+  let field = "", ruo = false, row = 0;
+  orders[orders.length - 1].split("\n").map(l => l.trim()).forEach(line => {
+    if(!line){ return; }
+    if(/^I confirm this order is for research use only\b/i.test(line)){ ruo = true; field = "done"; return; }
+    if(/^\[\d{1,2}[:.]\d{2}/.test(line)) field = "done";   /* the next message in a copied chat */
+    if(field === "done") return;
+    const f = /^(Name|Phone|Address|Notes)\s*:\s*(.*)$/i.exec(line);
+    if(f){ field = f[1][0].toUpperCase() + f[1].slice(1).toLowerCase(); found[field] = f[2].trim(); return; }
+    /* A client who edits the message may break an address over several lines. */
+    if(field){ found[field] += (found[field] ? "\n" : "") + line; return; }
+    row++;
+    const tag = "Line " + row;
+    const m = /^(?:\d+[.)]\s+)?(.+?)(?:\s+[\u00d7xX]\s*(\d+))?\.?$/.exec(line);
+    const name = m[1].trim();
+    let q = m[2] ? parseInt(m[2], 10) : 1;
+    if(!m[2] && listed) warn.push(`${tag}: no quantity on “${name}” — set to 1.`);
+    if(!(q > 0)){ warn.push(`${tag}: “${name}” has a quantity of 0 — skipped.`); return; }
+    waRow(tag, name, q, items, warn);
+  });
+  return {items, warn, client:{name:found.Name, phone:found.Phone, addr:found.Address}, notes:found.Notes.replace(/\n/g, ", "), ruo};
+}
+/* The website names a lot exactly as the catalogue does, so look for that before guessing. */
+function waRow(tag, name, q, items, warn){
+  const want = ofNorm(name), device = ofNorm(name.replace(/\(.*?\)/g, ""));
+  let hit = null;
+  CATALOG.forEach((g, gi) => g.i.forEach((it, ii) => {
+    const ok = it.s === "unit" ? device.length > 8 && ofNorm(it.n).includes(device) : ofNorm(it.n + " " + it.s) === want;
+    if(ok && !hit) hit = {sel:gi + ":" + ii, it};
+  }));
+  if(hit){
+    const same = items.find(x => x.sel === hit.sel);
+    if(same) same.q += q;
+    else items.push({sel:hit.sel, n:hit.it.n, s:hit.it.s, p:hit.it.p, q, d:0});
+    return;
+  }
+  const z = /\s(\d+(?:[.,]\d+)?)\s*(mg|iu|ml)$/i.exec(name);
+  const unit = z ? OF_UNITS.find(u => u.toLowerCase() === z[2].toLowerCase()) : "";
+  ofRow(tag, z ? name.slice(0, z.index).trim() : name, z ? z[1] : "", unit, z ? parseFloat(z[1].replace(",", ".")) : NaN, q, items, warn);
+}
+function waLoad(){
+  const box = $("#wa-text"), o = waParse(box.value);
+  if(!box.value.trim()){ ofReport("Paste the client’s WhatsApp order first.", true); return; }
+  if(!o || (!o.items.length && !o.client.name)){ ofReport("That doesn’t look like an order from the website’s order form. Copy the client’s whole message, starting at “Hello AXIOM”.", true); return; }
+  if(!o.client.name) o.warn.push("No name in the message.");
+  if(!o.client.phone) o.warn.push("No phone in the message — add the number they wrote from.");
+  if(!o.client.addr) o.warn.push("No address in the message — ask for it before shipping.");
+  /* Devices carry no research-use line. */
+  if(o.items.length && o.items.every(it => it.s === "unit")) o.ruo = true;
+  ofApply(o, "The research-use confirmation is missing from the message.");
+  box.value = "";
+}
+$("#wa-read").addEventListener("click", waLoad);
+$("#wa-text").addEventListener("paste", () => setTimeout(() => { if(WA_START.test($("#wa-text").value)) waLoad(); }, 0));
 
 $("#of-pick").addEventListener("click", () => $("#of-file").click());
 $("#of-file").addEventListener("change", e => { ofLoad(e.target.files[0]); e.target.value = ""; });

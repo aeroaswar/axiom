@@ -1413,7 +1413,7 @@ tr.just td{animation:flash 1.2s var(--ease) forwards}
     var sup=r[4]*1000, sell=r[5]*1000, base = peptide ? sup+PEN : sup;
     return {id:r[0], no:no, cat:cat, catName:CATS[no], pathway:PATHWAYS[no], name:r[2], dose:r[3],
             supplier:sup, pen:peptide?PEN:0, cost:base, price:sell, assumed:!peptide,
-            content: peptide?"Vial + pen":(no==="10"?"Device":(/Cap|Bottle|Duffel/.test(r[2])?"Accessory":"Apparel")),
+            content: peptide?(/^(Adamax|Selank|Semax|Selank \+ Semax)$/.test(r[2])?"Nasal spray":"Pen"):(no==="10"?"Device":(/Cap|Bottle|Duffel/.test(r[2])?"Accessory":"Apparel")),
             onHand: STOCKSEED[r[0]]!==undefined ? STOCKSEED[r[0]] : (peptide ? 6+(i*7)%22 : 20+(i*5)%40)};
   });
 
@@ -1515,7 +1515,7 @@ tr.just td{animation:flash 1.2s var(--ease) forwards}
      Delivery is charged per consignment, and a consignment is a destination. Each destination pays
      Rp 100.000 per three units sent there, capped at Rp 300.000. So one account buying three products
      that go to three of its branches pays three times — Rp 300.000 — not the Rp 100.000 that three
-     units to a single address would cost. Units are quantities summed, not lines: three vials on one
+     units to a single address would cost. Units are quantities summed, not lines: three pens on one
      line is three units. The cap is per destination and is a standing promise: seven units and forty
      to one address both pay Rp 300.000, so above nine AXIOM absorbs the rest of that courier run.
      Zone is reserved but only Jabodetabek is priced. A destination anywhere else has a pending rate,
