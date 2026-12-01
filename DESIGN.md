@@ -201,6 +201,6 @@ The storefront's full rules are in `storefront/CLAUDE.md`.
 | Web app (`src/`) | Onyx, glass | Core tokens. Indonesian is the default locale. |
 | Stone storefront (`storefront/`) | Ivory and charcoal | Variant palette. EN / ID switch. |
 | Compound guide (`dosage-guide/`) | Onyx | Mobile first. Card 85 × 55 mm with a bone QR. |
-| Price list, order form, proposal (`business-proposal/`) | Onyx on screen, paper in print | A4. Research-use footer on every peptide page. |
+| Price list, order form, proposal (`business-proposal/`) | Onyx on screen, paper in print | A4. Research-use footer on every peptide page. The price list also ships as a paper-theme PDF (`AXIOM-Price-List-Light.pdf`, the same HTML at `#light`), with the stone ridge etched in deep bronze. |
 | Vial labels (`stickers/`) | Onyx, or black on white for thermal | 50 × 30 mm. See `stickers/design.md`. |
 | Invoice (`invoice/`) | Paper | A4, with the storefront's dark stone ridge in the last sheet's corner. |
