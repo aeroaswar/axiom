@@ -166,3 +166,9 @@
 - `qa/check-site.cjs` replaces the five earlier checks: all 70 compounds and 88 lots, every page's wording and links, the exact WhatsApp message, all 88 lots read by the invoice builder, old addresses, search and Back, targets, contrast, sizes and overflow at six widths, and 200% text. It passes on the served site and the standalone file.
 - Not carried over: saved products, sorting, pathway numbers, the photo grid, and the guide's "citation that resolves" line, which was not true of its pages.
 - The price list, SKU and wording guards were tested by breaking each.
+
+## SSM price — December 1
+
+- SSM (SS-31 + MOTS-C), 40 mg (SKU `ssm40`) is now Rp 5.200.000, set by the owner, up from the formula's Rp 3.500.000: card, product page (plan saving Rp 780.000, with its Indonesian string), price list and the homepage data.
+- `verify_stone.py` passes for 77 products; `qa/check-i18n.cjs` (no English left), `qa/check-basket.cjs` and `qa/check-hero.cjs` pass on the served site.
+- Merged into the rebuilt site, which shows no prices: the new price is in `data.json`, and `pricelist.py` confirms it matches the price list.

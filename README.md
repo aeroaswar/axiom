@@ -79,6 +79,7 @@ Print and brand collateral, set by hand and kept in the repository:
 ```
 business-proposal/axiom-pricelist-print.html    the A4 price list — 88 lots over 9 pathways, two pages
 business-proposal/AXIOM-Price-List.pdf          its render; edit the HTML, never the PDF
+business-proposal/AXIOM-Price-List-Light.pdf    the same sheet in the light (paper) theme
 business-proposal/order-form/                   the fillable A4 order form (build.cjs, then add-fields.py)
 business-proposal/axiom-peptide-pricelist.html  the internal sheet — cost basis and margin per lot
 business-proposal/assets/logo/                  the wordmark and logo-mark masters (SVG and PNG)
@@ -94,6 +95,19 @@ chromium --headless --no-pdf-header-footer \
   --print-to-pdf=business-proposal/AXIOM-Price-List.pdf \
   business-proposal/axiom-pricelist-print.html
 ```
+
+The light version is the same HTML with `#light` on the URL, so both themes always carry the same
+prices; render it to `AXIOM-Price-List-Light.pdf` after every change too:
+
+```
+chromium --headless --no-pdf-header-footer \
+  --print-to-pdf=business-proposal/AXIOM-Price-List-Light.pdf \
+  "file://$PWD/business-proposal/axiom-pricelist-print.html#light"
+```
+
+It uses the paper palette from `DESIGN.md` (bronze darkened to `--accent-deep` for contrast). The
+stone photograph's fades are baked against onyx, so the light sheets carry the same ridge etched in
+deep bronze on paper, held light under the research-use line.
 
 The header badge reads **For research use only**; the full research-use statement — in-vitro only,
 not for human or veterinary use, no dosing guidance — sits at the foot of both pages. The order form
@@ -279,7 +293,7 @@ the three devices, 91 entries — generated from `invoice/AXIOM-Price-List-v1.0.
 is committed beside it. Shipping is Rp 100.000 per 3 units at an address, capped at
 Rp 300.000 there, Jabodetabek, charged per address: add addresses under *Ship to*, route each
 line item to one, and each carries its own amount, calculated by default and overridable.
-`invoice/AXIOM-Invoice-Template.pdf` is what its default data prints to. The last sheet has the
+The *Sheet* switch prints the invoice dark (onyx, the default) or light (DESIGN.md's paper palette: paper `#F2EDE5`, ink `#070605`, deep-bronze accents, and the storefront's limestone in place of the dark rock). `invoice/AXIOM-Invoice-Template.pdf` and `invoice/AXIOM-Invoice-Template-Light.pdf` are what its default data prints to in each. The last sheet has the
 storefront's dark stone ridge (`storefront/assets/stone-dark.webp`) in its bottom-left corner.
 It is confined to the space below the payment block, shrinks as that space fills, and is
 replaced by the plain glow when the page is full.

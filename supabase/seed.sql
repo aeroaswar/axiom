@@ -1,6 +1,6 @@
 -- AXIOM platform — the catalogue seed. THE ONLY FILE IN THE REPOSITORY THAT MAY CARRY A PRICE,
 -- A PRODUCT NAME OR A DOSE LITERAL. Reconciled to the AXIOM Margin Structure: 88 peptide lots
--- (supplier Rp 92.920.000 · base Rp 145.720.000 · selling Rp 287.600.000 · margin Rp 141.880.000)
+-- (supplier Rp 92.920.000 · base Rp 145.720.000 · selling Rp 289.300.000 · margin Rp 143.580.000)
 -- plus eight devices and apparel items whose cost is an assumption until landed cost arrives.
 -- Pathway names are research-neutral (§11). Research text is a migrated draft that never renders
 -- without a resolving reference (gate 8).
@@ -157,7 +157,7 @@ insert into public.product_variants (id, product_id, sku, dose, content, price_i
   (md5('variant:lc526')::uuid, md5('product:LC526 Fat Blaster (Injectable)')::uuid, 'lc526', '10 mL', 'Vial + pen', 2700000, true, 56),
   (md5('variant:mots10')::uuid, md5('product:MOTS-c')::uuid, 'mots10', '10 mg', 'Vial + pen', 2200000, true, 57),
   (md5('variant:mots40')::uuid, md5('product:MOTS-c')::uuid, 'mots40', '40 mg', 'Vial + pen', 3800000, true, 58),
-  (md5('variant:ssm40')::uuid, md5('product:SSM (SS-31 + MOTS-C)')::uuid, 'ssm40', '40 mg', 'Vial + pen', 3500000, true, 59),
+  (md5('variant:ssm40')::uuid, md5('product:SSM (SS-31 + MOTS-C)')::uuid, 'ssm40', '40 mg', 'Vial + pen', 5200000, true, 59),
   (md5('variant:slu5')::uuid, md5('product:SLU-PP-332 (Injectable)')::uuid, 'slu5', '5 mg', 'Vial + pen', 2400000, true, 60),
   (md5('variant:thymalin10')::uuid, md5('product:Thymalin')::uuid, 'thymalin10', '10 mg', 'Vial + pen', 2500000, true, 61),
   (md5('variant:ta1')::uuid, md5('product:Thymosin Alpha-1')::uuid, 'ta1', '10 mg', 'Vial + pen', 3300000, true, 62),

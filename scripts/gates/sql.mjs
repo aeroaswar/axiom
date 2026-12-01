@@ -60,10 +60,10 @@ await as(OWNER, async tx => {
   ok(t.lots === 88, `88 peptide lots (${t.lots})`);
   ok(Number(t.sup) === 92_920_000, `supplier Rp 92.920.000 (${t.sup})`);
   ok(Number(t.base) === 145_720_000, `base Rp 145.720.000 (${t.base})`);
-  ok(Number(t.sell) === 287_600_000, `selling Rp 287.600.000 (${t.sell})`);
-  ok(Number(t.margin) === 141_880_000, `margin Rp 141.880.000 (${t.margin})`);
-  ok((Number(t.margin) / Number(t.sell) * 100).toFixed(1) === '49.3', 'GM 49.3%');
-  ok((Number(t.margin) / Number(t.base) * 100).toFixed(1) === '97.4', 'markup 97.4%');
+  ok(Number(t.sell) === 289_300_000, `selling Rp 289.300.000 (${t.sell})`);
+  ok(Number(t.margin) === 143_580_000, `margin Rp 143.580.000 (${t.margin})`);
+  ok((Number(t.margin) / Number(t.sell) * 100).toFixed(1) === '49.6', 'GM 49.6%');
+  ok((Number(t.margin) / Number(t.base) * 100).toFixed(1) === '98.5', 'markup 98.5%');
   ok(t.pen_ok, 'base − supplier = Rp 600.000 on every peptide lot');
   const [n] = await tx`select count(*)::int n from public.v_pricing where kind <> 'peptide'`;
   ok(n.n === 8, `8 devices and apparel (${n.n})`);
