@@ -102,3 +102,243 @@ window.addEventListener('axiom:route', function (event) {
     };
   });
 })();
+
+// Order form: the client taps sizes, sets quantities and sends one WhatsApp message. Only the chosen sizes are kept in
+// this browser; the name, phone, address and notes live in memory for the visit and go nowhere but the message.
+(function () {
+  var KEY = 'axiom-design-order', MAX = 99;
+  var details = {name:'', phone:'', address:'', notes:'', ruo:false};
+  var order = {};
+  try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function known() {
+    var skus = {};
+    window.__DATA.products.forEach(function (p) { p.variants.forEach(function (v) { skus[v.sku] = true; }); });
+    return skus;
+  }
+  var skus = known();
+  Object.keys(order).forEach(function (sku) {
+    var n = Math.floor(Number(order[sku]));
+    if (!skus[sku] || !(n > 0)) delete order[sku]; else order[sku] = Math.min(n, MAX);
+  });
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) {} }
+  function total() { return Object.keys(order).reduce(function (n, sku) { return n + order[sku]; }, 0); }
+  function set(sku, n) {
+    if (!skus[sku]) return;
+    if (n > 0) order[sku] = Math.min(n, MAX); else delete order[sku];
+    store();
+  }
+  function badge() {
+    document.querySelectorAll('[data-order-count]').forEach(function (el) { el.textContent = total() || ''; });
+  }
+  badge();
+  // Product pages: "Add to the order form" lands here with the size, once.
+  function takeAdded() {
+    var m = location.hash.match(/^#\/order\?add=([a-z0-9-]+)$/i);
+    if (!m) return;
+    if (!order[m[1]]) set(m[1], 1);
+    try { history.replaceState(null, '', '#/order'); } catch (e) {}
+  }
+  var dispose = function () {};
+  window.addEventListener('axiom:route', function (event) {
+    dispose();
+    dispose = function () {};
+    if (event.detail.key === 'order') { takeAdded(); mount(); }
+    badge();
+  });
+
+  function mount() {
+    var form = document.querySelector('.of-order'), list = document.querySelector('.of-list');
+    var lines = form.querySelector('.of-lines'), empty = form.querySelector('.of-empty'), clear = form.querySelector('[data-of-clear]');
+    var confirm = form.querySelector('.of-confirm'), ruo = form.querySelector('#of-ruo'), status = form.querySelector('.of-status');
+    var sizes = Array.from(list.querySelectorAll('.of-size'));
+    var tried = false;
+
+    // ---------- what is chosen ----------
+    function chosen() { return sizes.filter(function (el) { return order[el.dataset.sku]; }); }
+    function needsConfirm() { return chosen().some(function (el) { return el.dataset.kind === 'peptide'; }); }
+    function paintSize(el) {
+      var n = order[el.dataset.sku] || 0, count = el.querySelector('.of-n');
+      el.classList.toggle('on', n > 0);
+      el.querySelector('.of-pick').setAttribute('aria-pressed', String(n > 0));
+      el.querySelectorAll('.of-step').forEach(function (b) { b.hidden = !n; });
+      count.hidden = !n;
+      count.textContent = n ? '× ' + n : '';
+    }
+    function lineFor(el) {
+      var li = document.createElement('li'), name = document.createElement('span'), step = document.createElement('span');
+      li.dataset.sku = el.dataset.sku;
+      name.className = 'of-line';
+      name.textContent = el.dataset.line;
+      step.className = 'of-stepper';
+      [['-1', '−', 'One fewer '], ['', '', ''], ['1', '+', 'One more ']].forEach(function (part) {
+        var b = document.createElement(part[0] ? 'button' : 'b');
+        if (part[0]) { b.type = 'button'; b.className = 'of-step'; b.dataset.step = part[0]; b.textContent = part[1]; b.setAttribute('aria-label', part[2] + el.dataset.line); }
+        step.appendChild(b);
+      });
+      li.appendChild(name);
+      li.appendChild(step);
+      return li;
+    }
+    // Lines update in place so the stepper being tapped keeps its focus.
+    function paint() {
+      var picked = chosen(), have = {};
+      Array.from(lines.children).forEach(function (li) { if (order[li.dataset.sku]) have[li.dataset.sku] = li; else li.remove(); });
+      picked.forEach(function (el, i) {
+        var li = have[el.dataset.sku] || lineFor(el);
+        li.querySelector('b').textContent = order[el.dataset.sku];
+        if (lines.children[i] !== li) lines.insertBefore(li, lines.children[i] || null);
+      });
+      sizes.forEach(paintSize);
+      empty.hidden = picked.length > 0;
+      clear.hidden = !picked.length;
+      confirm.hidden = !needsConfirm();
+      badge();
+      syncBar();
+      if (tried) validate();
+    }
+    function change(sku, n) { status.textContent = ''; set(sku, n); paint(); }
+
+    list.addEventListener('click', function (event) {
+      var size = event.target.closest('.of-size'), button = event.target.closest('button');
+      if (!size || !button) return;
+      var sku = size.dataset.sku, n = order[sku] || 0;
+      if (button.dataset.step) change(sku, n + Number(button.dataset.step)); else change(sku, n ? 0 : 1);
+      // A stepper that has just disappeared hands its focus to the size it belonged to.
+      if (button.hidden) size.querySelector('.of-pick').focus();
+    });
+    lines.addEventListener('click', function (event) {
+      var button = event.target.closest('.of-step'), li = event.target.closest('li');
+      if (!button) return;
+      var next = li.nextElementSibling || li.previousElementSibling;
+      change(li.dataset.sku, (order[li.dataset.sku] || 0) + Number(button.dataset.step));
+      if (!li.isConnected) (next && next.isConnected ? next.querySelector('.of-step') : form.querySelector('#of-name')).focus();
+    });
+    clear.addEventListener('click', function () {
+      order = {};
+      store();
+      status.textContent = '';
+      paint();
+      list.querySelector('#of-q').focus();
+    });
+
+    // ---------- finding a compound ----------
+    var query = list.querySelector('#of-q'), filter = '';
+    function find() {
+      var words = query.value.toLowerCase().split(/\s+/).filter(Boolean), any = false;
+      list.querySelectorAll('.of-group').forEach(function (group) {
+        var shown = 0;
+        group.querySelectorAll('.of-row').forEach(function (row) {
+          var ok = (!filter || group.dataset.group === filter) && words.every(function (w) { return row.dataset.find.indexOf(w) >= 0; });
+          row.hidden = !ok;
+          if (ok) shown++;
+        });
+        group.hidden = !shown;
+        if (shown) any = true;
+      });
+      list.querySelector('.of-none').hidden = any;
+    }
+    function setFilter(value) {
+      filter = value;
+      list.querySelectorAll('[data-of-filter]').forEach(function (chip) {
+        var on = chip.dataset.ofFilter === filter;
+        chip.classList.toggle('on', on);
+        chip.setAttribute('aria-pressed', String(on));
+      });
+      find();
+    }
+    query.addEventListener('input', find);
+    list.addEventListener('click', function (event) {
+      var chip = event.target.closest('[data-of-filter]');
+      if (chip) setFilter(chip.dataset.ofFilter);
+      if (event.target.closest('[data-of-reset]')) { query.value = ''; setFilter(''); query.focus(); }
+    });
+
+    // ---------- details ----------
+    ['name', 'phone', 'address', 'notes'].forEach(function (key) {
+      var input = form.elements[key];
+      input.value = details[key];
+      input.addEventListener('input', function () { details[key] = input.value; if (tried) validate(); });
+    });
+    ruo.checked = details.ruo;
+    ruo.addEventListener('change', function () { details.ruo = ruo.checked; if (tried) validate(); });
+
+    function problem(id, control, text) {
+      var el = form.querySelector('#of-err-' + id);
+      el.textContent = text;
+      el.hidden = !text;
+      if (control) control.setAttribute('aria-invalid', String(!!text));
+      return text ? (control || query) : null;
+    }
+    function validate() {
+      return [problem('lines', null, chosen().length ? '' : 'Choose at least one size.'),
+              problem('name', form.elements.name, details.name.trim() ? '' : 'Add your name.'),
+              problem('ruo', ruo, !needsConfirm() || details.ruo ? '' : 'Confirm the order is for research use only.')].filter(Boolean);
+    }
+    function message() {
+      var text = ['Hello AXIOM, I would like to order:', ''];
+      chosen().forEach(function (el, i) { text.push((i + 1) + '. ' + el.dataset.line + ' × ' + order[el.dataset.sku]); });
+      text.push('');
+      [['Name', 'name'], ['Phone', 'phone'], ['Address', 'address'], ['Notes', 'notes']].forEach(function (d) {
+        var value = details[d[1]].trim().replace(/\s*\n\s*/g, ', ');
+        if (value) text.push(d[0] + ': ' + value);
+      });
+      if (needsConfirm()) text.push('', 'I confirm this order is for research use only.');
+      return text.join('\n');
+    }
+    function ready() {
+      tried = true;
+      var problems = validate();
+      if (!problems.length) return true;
+      problems[0].focus();
+      return false;
+    }
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!ready()) return;
+      var link = document.createElement('a');
+      link.href = 'https://wa.me/' + form.dataset.whatsapp + '?text=' + encodeURIComponent(message());
+      link.target = '_blank';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      status.textContent = 'WhatsApp is opening with your order. Press send there to place it.';
+    });
+    form.querySelector('[data-of-copy]').addEventListener('click', function () {
+      if (!ready()) return;
+      var text = message();
+      function failed() { status.textContent = 'This browser did not allow copying. Use Send on WhatsApp.'; }
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { failed(); return; }
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Paste it into your chat with AXIOM.'; }, failed);
+    });
+
+    // ---------- phones: a bar that leads to the order while it is below the list ----------
+    var bar = document.createElement('div');
+    bar.className = 'buy-bar of-bar is-off';
+    bar.innerHTML = '<div class="bb-info"><span class="bb-size">Your order</span><span class="bb-name"></span></div><button type="button" class="bb-add">Review</button>';
+    document.querySelector('#main').appendChild(bar);
+    var phone = window.matchMedia('(max-width: 700px)'), inView = false;
+    function syncBar() {
+      var n = total(), show = phone.matches && n > 0 && !inView;
+      bar.querySelector('.bb-name').textContent = n + (n === 1 ? ' item' : ' items');
+      bar.classList.toggle('is-off', !show);
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelector('.bb-add').tabIndex = show ? 0 : -1;
+      document.body.classList.toggle('has-buy-bar', phone.matches && n > 0);
+    }
+    bar.querySelector('.bb-add').addEventListener('click', function () {
+      form.setAttribute('tabindex', '-1');
+      form.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      form.focus({preventScroll:true});
+    });
+    var observer = new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; syncBar(); }, {rootMargin:'0px 0px -25% 0px'});
+    observer.observe(form);
+    phone.addEventListener('change', syncBar);
+    dispose = function () {
+      observer.disconnect();
+      phone.removeEventListener('change', syncBar);
+      document.body.classList.remove('has-buy-bar');
+    };
+    paint();
+  }
+})();

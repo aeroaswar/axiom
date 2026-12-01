@@ -50,7 +50,7 @@ def load():
     source = GUIDE.read_text()
     entries = [json.loads(line.strip().rstrip(',')) for line in source.splitlines() if line.startswith('  {"slug"')]
     labels = dict(re.findall(r'^\s*(\w+):\s*\{\s*label:\s*"([^"]+)"', source, re.M))
-    if not entries or set(labels) != {'label', 'trial', 'regional', 'preclinical'}:
+    if not entries or any(e['evidence'] not in labels for e in entries):
         raise SystemExit(f'{GUIDE}: the compound list or evidence labels changed shape; update guide.py')
     out = {}
     for e in entries:

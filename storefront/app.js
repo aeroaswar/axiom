@@ -101,7 +101,7 @@
     return { path: path.replace(/\/+$/, '') || '/', q: q };
   }
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-  var STATIC = { '/': 'home', '/products': 'products', '/compounds': 'compounds', '/contact': 'contact', '/standard': 'standard', '/faq': 'faq' };
+  var STATIC = { '/': 'home', '/products': 'products', '/compounds': 'compounds', '/order': 'order', '/contact': 'contact', '/standard': 'standard', '/faq': 'faq' };
   var first = true;
   var pageRequests = {};
   function loadPage(key) {
@@ -418,7 +418,7 @@
       var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Vial size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
       h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') + (v.cold ? ' · Cold chain' : '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add=' + v.sku + '">Add to the order form ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a></div>';
       h += '<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p>';
       form.innerHTML = h;
     }

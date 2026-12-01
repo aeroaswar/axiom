@@ -25,7 +25,7 @@ function go(page,hash){
 function routes(page){
   return page.evaluate(()=>{
     const keys=window.__PAGE_KEYS;
-    const r=['/','/products','/compounds','/contact','/standard','/faq'];
+    const r=['/','/products','/compounds','/order','/contact','/standard','/faq'];
     window.__DATA.products.forEach(x=>{r.push('/products/'+x.slug);if(keys.includes('compound-'+x.slug))r.push('/compounds/'+x.pathway+'/'+x.slug);});
     keys.forEach(k=>{if(k.startsWith('pathway-'))r.push('/compounds/'+k.slice(8));});
     return [...new Set(r)];

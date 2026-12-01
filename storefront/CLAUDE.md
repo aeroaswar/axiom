@@ -13,6 +13,7 @@ Continue the existing local AXIOM storefront in this folder. The user has approv
 - Keep the footer compact: one small wordmark, aligned navigation and restrained spacing.
 - The hero is light limestone (`#e5dcd1`) with dark text. It shows the product photographs of Retatrutide (large) with MOTS-c and KLOW stacked beside it, each pen really resting on stone, linking to its product page. Nothing moves except a slight zoom on hover (off under reduced motion). Cut-out pens composited onto limestone were tried and rejected as floating.
 - Compound and product pages carry the dosage guide's facts: summary, class line, half-life, route, storage, evidence status and cautions. `guide.py` reads them from `../dosage-guide/compounds.js` at build time and stops the build if a compound has no guide entry. Doses, cadence, timing and protocols stay in the guide: the storefront gives no usage guidance.
+- The order form (`#/order`, in the header with a count) lists every lot as a button. Clients tap sizes, set quantities, add their details and send one WhatsApp message; product pages link to it with the chosen size. It mirrors `business-proposal/order-form` (the fillable PDF). Chosen sizes are kept in the browser; name, phone, address and notes are not. It is an order form, not a basket: no prices or totals.
 - No text under 11px: `build.py` raises any smaller size in the generated `base.css` and stops the build if `design.css`, `editorial-v2.css` or `stone-v3.css` declares one. Text meets 4.5:1 contrast on its background. On ivory, the secondary grey is `--muted-2: #666259`.
 - The demo notice sits in the top ribbon (`.demo-tag`, placed by `build.py`), never floating over content. On phones, product pages show an order bar with the chosen size and Order on WhatsApp (`design.js`) until the order box is on screen.
 - The storefront is a showcase in English only: the catalogue, product pages and the compound guide, with orders taken on WhatsApp. It has no prices, basket, plans or subscriptions, accounts, certificates (COA), price list, legal pages, Bahasa Indonesia or mention of Indonesia. `showcase.py` enforces this at build time and `qa/check-showcase.cjs` checks every route.
@@ -33,6 +34,7 @@ This is a static HTML/CSS/JavaScript storefront with hash routing and Python bui
 | `reference.html` | Original supplied storefront; build extracts its application logic and base styles |
 | `build.py` | Generates `index.html`, `content.js`, `app.js`, `base.css`, `pages/` and the font files |
 | `guide.py` | Build step that carries the dosage guide's facts (no doses) onto compound and product pages, cards and class lines; maps storefront slugs to guide slugs |
+| `order_form.py` | Build step that writes the order form page from `data.json`; its behaviour is at the end of `design.js` |
 | `showcase.py` | Build step that removes the shop from the reference: prices, basket, plans, certificates, accounts, the price list and legal pages; adds WhatsApp ordering; fails the build on any link to a removed route |
 | `pages/*.js` | Generated: one template per file, loaded on first visit (the homepage ships in `content.js`) |
 | `assets/` | Existing photography and brand assets |
@@ -44,6 +46,7 @@ This is a static HTML/CSS/JavaScript storefront with hash routing and Python bui
 | `serve.py` | Local preview server |
 | `qa/check-hero.cjs` | Browser checks: light limestone hero, three product photographs that load, align and stay still, route remount, no overflow |
 | `qa/browser.cjs` | Shared Playwright setup and route helpers for the QA scripts |
+| `qa/check-order.cjs` | Browser checks: every lot on the order form, quantities, search, required fields, the exact WhatsApp message (never sent), no personal details stored, phone bar, touch targets, header at every width |
 | `qa/check-showcase.cjs` | Browser checks: every route free of price, basket, certificate, account, subscription and Indonesia wording and of links to removed routes; WhatsApp order links name the chosen product and size (product page, phone order bar, compound guide) |
 
 Edit source files, then rebuild. Direct edits to generated files are overwritten. For changes to core application behavior, inspect how `build.py` extracts the app from `reference.html` before selecting the appropriate source change.
@@ -84,6 +87,8 @@ node qa/check-hero.cjs
 AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-hero.cjs
 node qa/check-showcase.cjs
 AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-showcase.cjs
+node qa/check-order.cjs
+AXIOM_TEST_URL="file://$PWD/AXIOM-storefront.html#/" node qa/check-order.cjs
 ```
 
 The browser checks find Playwright through `qa/browser.cjs`: the project's `@playwright/test` (in the `aeroaswar/axiom` repository, after `pnpm install` at its root), a global `playwright`, `AXIOM_PLAYWRIGHT`, or this Mac's Codex-bundled copy. They use Playwright's Chromium when installed and fall back to installed Chrome; `AXIOM_BROWSER_CHANNEL` forces one. Screenshots from the checks go to `qa/latest/`, which git ignores. In the repository, CI rebuilds the storefront, fails if the committed generated files differ, and runs both checks on the served site and the standalone file.
@@ -102,6 +107,6 @@ The preview has shown cached files before. Check loaded script version queries a
 
 ## Current scope
 
-The site contains 158 page templates and 73 products (70 compounds and three devices). In November 2026 it became a showcase: merch, the basket, prices, plans, certificates, accounts, the price list, the Process and legal pages and the Bahasa Indonesia version were removed, and every order goes to WhatsApp (+62 812 857 3396) with the product and size in the message. `data.json` still holds prices and stock for other tools; `showcase.py` strips them from what the browser receives. Certificate data and business claims originate from the supplied reference and have not been independently verified. Public deployment and backend integrations require their own concrete task.
+The site contains 159 page templates and 73 products (70 compounds and three devices). In November 2026 it became a showcase: merch, the basket, prices, plans, certificates, accounts, the price list, the Process and legal pages and the Bahasa Indonesia version were removed, and every order goes to WhatsApp (+62 812 857 3396) with the product and size in the message. `data.json` still holds prices and stock for other tools; `showcase.py` strips them from what the browser receives. Certificate data and business claims originate from the supplied reference and have not been independently verified. Public deployment and backend integrations require their own concrete task.
 
 `AXIOM-storefront.html` is a self-contained viewing artifact. `AXIOM-storefront.zip` is a deployable static package, not a complete source handoff. Work in this full folder for access to the editable sources and build scripts.

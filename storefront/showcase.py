@@ -53,7 +53,7 @@ def order_box(whatsapp, product):
     return (f'<form class="buy-form" aria-label="Order"><span class="lab" id="size-label">{label}</span>'
             f'<div class="sizes" role="radiogroup" aria-labelledby="size-label">{sizes}</div>'
             + (f'<p class="order-note">{first["content"]}{" · Cold chain" if first.get("cold") else ""}</p>' if product['kind'] == 'peptide' else '<p class="order-note"></p>') +
-            f'<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="{order_link(whatsapp, product, first)}">{WA_ICON} Order on WhatsApp</a></div>'
+            f'<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="{order_link(whatsapp, product, first)}">{WA_ICON} Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add={first["sku"]}">Add to the order form {ARROW}</a></div>'
             f'<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p></form>')
 
 
@@ -63,7 +63,7 @@ APP_DRAW = r'''    function draw() {
       var h = '<span class="lab" id="size-label">' + (p.kind === 'peptide' ? (v.content === 'Nasal spray' ? 'Bottle size' : 'Vial size') : 'Option') + '</span><div class="sizes" role="radiogroup" aria-labelledby="size-label">' +
         p.variants.map(function (x) { return '<button type="button" role="radio" data-sku="' + x.sku + '" aria-checked="' + (x.sku === v.sku) + '" class="size' + (x.sku === v.sku ? ' on' : '') + '"><span class="d">' + esc(x.dose) + '</span></button>'; }).join('') + '</div>';
       h += '<p class="order-note">' + (p.kind === 'peptide' ? esc(v.content || '') + (v.cold ? ' · Cold chain' : '') : '') + '</p>';
-      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a></div>';
+      h += '<div class="buy-foot"><a class="btn btn-solid" data-order target="_blank" rel="noopener" href="' + orderLink(p, v) + '">' + icon('wa') + ' Order on WhatsApp</a><a class="tlink order-add" data-order-add href="#/order?add=' + v.sku + '">Add to the order form ' + icon('arrow').replace('ic-sv', 'ic-sv ar') + '</a></div>';
       h += '<p class="note order-help">The message names what you chose. AXIOM confirms the details in the chat.</p>';
       form.innerHTML = h;
     }
@@ -88,7 +88,7 @@ def patch_app(app):
     # The demo's language link and the pages that are gone.
     app = must_sub(r"  document\.addEventListener\('click', function \(e\) \{\n    var a = e\.target\.closest\('a\[href=\"#lang\"\]'\);.*?\n  \}\);\n", '', app, 'app lang toast')
     app = must_sub(r"var STATIC = \{[^}]*\};", "var STATIC = { '/': 'home', '/products': 'products', '/compounds': 'compounds', "
-                   "'/contact': 'contact', '/standard': 'standard', '/faq': 'faq' };", app, 'app routes')
+                   "'/order': 'order', '/contact': 'contact', '/standard': 'standard', '/faq': 'faq' };", app, 'app routes')
     app = must(app, "    else if ((m = r.path.match(/^\\/coas\\/([a-z0-9-]+)$/))) key = 'coa-' + m[1];\n", '', 1, 'app coa route')
     app = must(app, "    else if (r.path === '/request/sent') key = 'sent';\n", '', 1, 'app sent route')
     app = must(app, "    if (key === 'sent') main.innerHTML = sentPage();\n    else if", "    if", 1, 'app sent render')
@@ -207,7 +207,7 @@ def edit_contact(s, whatsapp):
     s = must(s, '<span class="kicker">Quotes</span>', '<span class="kicker">Orders</span>', 1, 'contact')
     s = must(s, 'Assemble the basket and submit a request. It reaches the team as a record, with a number, before any conversation starts.',
              'Choose a product and its size, then order on WhatsApp. The message names what you chose, and AXIOM confirms the rest in the chat.', 1, 'contact')
-    s = must(s, '<a class="btn btn-solid" href="#/request">Open the request</a>', f'<a class="btn btn-solid" target="_blank" rel="noopener" href="https://wa.me/{whatsapp}">{WA_ICON} Message on WhatsApp</a>', 1, 'contact')
+    s = must(s, '<a class="btn btn-solid" href="#/request">Open the request</a>', f'<a class="btn btn-solid" target="_blank" rel="noopener" href="https://wa.me/{whatsapp}">{WA_ICON} Message on WhatsApp</a><a class="tlink" href="#/order">Order form {ARROW}</a>', 1, 'contact')
     return must(s, ' Prices in IDR.', '', 1, 'contact')
 
 

@@ -22,7 +22,7 @@ Visit http://127.0.0.1:8765.
 - The storefront is a showcase in English: the catalogue, product pages and the compound guide. There are no prices, basket, plans, accounts, certificates, price list or legal pages. Every product page, phone order bar and compound guide lot orders on WhatsApp with the product and size written into the message. `showcase.py` makes these changes at build time.
 - The demo notice sits in the top ribbon, never over content. On phones, product pages show an order bar with the chosen size until the order box is on screen.
 - The wordmark is the drawing from the supplied reference storefront, not the repository's master path in `../business-proposal/assets/logo/`; see `../DESIGN.md`.
-- Product names, labels and 158 templates are preserved.
+- Product names, labels and 159 templates are preserved.
 - Lean first load: the homepage ships in a 170 KB `content.js`; the other templates load from `pages/` when visited. `base.css` keeps only rules the storefront uses (510 KB → 100 KB) with its two variable fonts as separate preloaded files. The standalone HTML embeds each image once (about 19 MB, from 50 MB).
 - Product cards load a 640px photo where that is sharp enough (phones, laptops) and the full photograph on wide high-density screens; tiles show their stone colour while photos load.
 - `verify_stone.py` checks every product and all pen image markup. The build refuses to silently fall back to missing or rejected stone photographs.
