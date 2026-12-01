@@ -32,7 +32,7 @@ FIELD_PT = 11                          # one size for every typed answer
 MULTILINE_DROP = 2.5
 INK_ON_FIELD = (0.027, 0.024, 0.020)  # --bg, dark text on the cream box
 DOTS = {"dark": "0.906 0.694 0.451",  # --accent-bright on the dark page
-        "light": "0.502 0.376 0.227"} # --accent (#80603A), the storefront's ivory bronze
+        "light": "0.486 0.298 0.141"} # --accent (#7C4C24), the light price list's bronze
 TICK = "0.027 0.024 0.020"            # --bg, the tick drawn on the cream / white square
 ACCENT_BORDER = 3 * 0.75               # skip the 3px accent rule on the box's left edge
 RADIO_FLAGS = 1 << 15                  # Radio; no NoToggleToOff, so tapping the chosen unit clears it

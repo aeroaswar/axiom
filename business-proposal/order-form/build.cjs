@@ -2,7 +2,7 @@
 //   python3 extract-compounds.py && NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
 //   Light mode: THEME=light NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
 //   (add-fields.py reads the theme from fields.json and writes AXIOM-Order-Form-Light.pdf;
-//   light mode draws stone-light.jpg, made by make-stone.py, in the bottom-left corner)
+//   light mode draws stone-etched.jpg, the light price list's etched stone ridge, bottom-left)
 // 1. Takes the brand fonts and wordmark from ../axiom-pricelist-print.html,
 //    and compound names + sizes from compounds.json (see extract-compounds.py)
 // 2. Renders order-form.html → order-form.flat.pdf with Chromium
@@ -46,7 +46,7 @@ const html = fs.readFileSync(path.join(HERE, 'order-form.template.html'), 'utf8'
   .replace('{{COMPOUNDS}}', compounds)
   .replace('{{THEME}}', THEME)
   .replace('{{STONE_LIGHT}}', THEME === 'light'
-    ? 'data:image/jpeg;base64,' + fs.readFileSync(path.join(HERE, 'stone-light.jpg')).toString('base64')
+    ? 'data:image/jpeg;base64,' + fs.readFileSync(path.join(HERE, 'stone-etched.jpg')).toString('base64')
     : 'none');
 
 const outHtml = path.join(HERE, 'order-form.html');
