@@ -90,7 +90,7 @@
     $('[data-clear]', dialog).hidden = !n;
     $('.check', dialog).hidden = !n;
     $$('[data-count]').forEach(function (el) { el.textContent = n || ''; });
-    $('.order-open').setAttribute('aria-label', n ? 'Your order, ' + many(n, 'item') : 'Your order, empty');
+    $('.order-open').setAttribute('aria-label', n ? 'Request, ' + many(n, 'item') : 'Request, empty');
     basket.hidden = !n || dialog.open;
     document.body.classList.toggle('has-basket', n > 0);
     $('[data-basket-count]').textContent = many(n, 'item');
@@ -245,10 +245,10 @@
     var w = byPath[c.path], others = w.compounds.filter(function (x) { return x !== c; });
     return '<article class="one"><div class="wrap top"><p class="crumbs"><a href="#/catalogue">Catalogue</a><span>/</span><a href="#/catalogue/' + w.slug + '">' + esc(w.name) + '</a></p>' +
       '<figure>' + photo(c, '(max-width: 700px) 100vw, 640px', 'fetchpriority="high"') + '</figure>' +
-      '<div class="say"><h1>' + esc(c.name) + '</h1><p class="cls">' + esc(c.cls) + '</p><p class="what">' + esc(c.what) + '</p>' +
+      '<div class="say"><h1>' + esc(c.name) + '</h1><p class="cls">' + esc(c.cls) + '</p><p class="what">For in-vitro laboratory research only.</p>' +
       '<h2 class="sr">Sizes</h2><ul class="lots">' + c.lots.map(function (l) { return '<li><span>' + esc(l[1]) + '<i>' + esc(c.as) + '</i></span>' + size(lots[l[0]], 'Add') + '</li>'; }).join('') + '</ul>' +
       '<p class="note">You send the order on WhatsApp. AXIOM confirms the total in the chat.</p></div></div>' +
-      '<div class="wrap facts"><section class="split"><h2>Evidence</h2><div><p>' + esc(c.note) + '</p><ul class="cautions">' + c.cautions.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><dl>' + fact('Status', esc(c.evidence)) + fact('Half-life', esc(c.half)) + fact('Route', esc(c.route)) + '</dl></div></section>' +
+      '<div class="wrap facts"><section class="split"><h2>Status</h2><div><p>Research Use Only. Supplied for in-vitro laboratory research. Not a medicine, food, cosmetic or supplement, and not for human or veterinary use.' + (c.regulated ? ' This compound is regulated as a medicine in some countries; buyers are responsible for the legality of import, possession and handling.' : '') + '</p><dl>' + fact('Status', 'Research Use Only') + fact('Supplied for', 'In-vitro laboratory research') + (c.regulated ? fact('Regulation', 'Regulated in some countries') : '') + '</dl></div></section>' +
       '<section class="split"><h2>Handling</h2><div><p>' + esc(c.handling) + '</p><p class="note">Laboratory handling for in-vitro work. It is not usage guidance.</p></div></section>' +
       '<section class="split"><h2>Verification</h2><div><p>Every lot is analysed by HPLC / MS for identity and purity before it is listed. <a href="#/standard">Read the standard</a></p><dl>' + fact('Purity method', 'HPLC / MS') + fact('Threshold held', '≥ 98%') + '</dl></div></section>' +
       (others.length ? '<section class="split"><h2>Also in ' + esc(w.name) + '</h2><ul class="also">' + others.map(function (x) { return '<li><a href="#/catalogue/' + x.slug + '"><b>' + esc(x.name) + '</b><span>' + esc(x.cls) + '</span></a></li>'; }).join('') + '</ul></section>' : '') + '</div></article>';
@@ -267,7 +267,7 @@
       statement('Jurisdiction', 'Several compounds are controlled or regulated in some territories. Buyers are solely responsible for the legality of import, possession and handling. AXIOM makes no representation of legality in any territory.') + '</div>';
   }
   function faq() {
-    var qa = [['How are peptide lots stored and handled?', 'As laboratory practice: Supplied as a ready solution in a sealed pen. Keep it in the fridge, 2–8 °C. Don’t freeze it. Keep it out of the light. Do not shake.'],
+    var qa = [['How are peptide lots stored and handled?', 'As laboratory practice: pens and nasal sprays are supplied as ready solutions, sealed. Store refrigerated at 2–8 °C, protected from light. Do not freeze. Do not shake.'],
       ['What purity does AXIOM hold?', 'Every peptide lot is analysed by HPLC / MS to confirm identity and a purity at or above ≥ 98%. A lot that does not meet the threshold is not listed.'],
       ['Are any products consumer products?', 'No. Peptides are supplied strictly for in-vitro laboratory research and are not for human or veterinary consumption, diagnosis or treatment.'],
       ['Does AXIOM provide usage guidance?', 'No. AXIOM does not provide dosing, administration or usage guidance of any kind, in any channel. The catalogue describes identity, handling and verification only.']];

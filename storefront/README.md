@@ -3,7 +3,7 @@
 A static showcase of 70 research compounds in 88 lots, ordered on WhatsApp. No framework, no Node build.
 
 - **Catalogue:** one stone photograph per pathway, then every compound with what it is and its sizes. Tap a size to add it.
-- **Compound:** one page with the photograph, summary, sizes, evidence, handling and verification.
+- **Compound:** one page with the photograph, class line, sizes, status, handling and verification. Research Use Only: no summaries, cautions, route or half-life from the dosage guide.
 - **Order:** a panel on every page; quantities, details and one WhatsApp message. The invoice builder reads that message.
 
 ```sh

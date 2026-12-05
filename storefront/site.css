@@ -232,7 +232,7 @@ form>footer .err{margin:0 0 10px}
 .bar nav a{min-height:3.25rem;font-size:1rem;border-top:1px solid var(--line)}
 .bar nav a:first-child{border-top:0}
 .menu{display:grid}
-.brand svg{width:136px;height:17px}
+.brand{min-width:0}.brand svg{width:136px;max-width:100%;height:auto;aspect-ratio:582/70}
 }
 @media (max-width:700px){
 .row{grid-template-columns:minmax(0,1fr);gap:12px}
