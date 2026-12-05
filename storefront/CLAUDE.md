@@ -14,7 +14,7 @@ Rebuilt on 2026-12-01 around one page per compound and an order that stays with 
 - The listing is the Catalogue, never the Shop. English only. No prices, basket, plans, accounts, certificates, price list or mention of Indonesia.
 - The order is a panel on every page with a bar that shows what is chosen. Clients set quantities, add their details and send one WhatsApp message (+62 812 857 3396); what they chose and typed is bold (`*…*`). Chosen sizes are kept in the browser; name, phone, address and notes are not. `../invoice/axiom-invoice-a4.html` reads this message: change `message()` in `app.js` and `waParse` there together.
 - Addresses of the earlier site (`#/products/...`, `#/compounds/...`, `#/order?add=...`) lead to the same things (`moved()` in `app.js`).
-- The demo notice sits in the top ribbon. Keep the footer compact: one small wordmark and one row of links.
+- The top ribbon reads only "RUO · Research Use Only"; the footer carries the full research-use notice. Keep the footer compact: one small wordmark and one row of links.
 - Text is at least 12px and 4.5:1, and controls are at least 44px.
 
 ## Files
