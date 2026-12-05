@@ -82,6 +82,7 @@ business-proposal/AXIOM-Price-List.pdf          its render; edit the HTML, never
 business-proposal/AXIOM-Price-List-Light.pdf    the same sheet in the light (paper) theme
 business-proposal/order-form/                   the fillable A4 order form (build.cjs, then add-fields.py)
 business-proposal/axiom-peptide-pricelist.html  the internal sheet — cost basis and margin per lot
+business-proposal/axiom-margin-structure.html   the margin structure; #light for the paper theme (AXIOM-Margin-Structure[-Light].pdf)
 business-proposal/assets/logo/                  the wordmark and logo-mark masters (SVG and PNG)
 brand-book/ · company-profile/                  brand book and the one-page company profile
 stickers/                                       the vial label and its builder (see below)

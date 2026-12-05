@@ -14,6 +14,9 @@ selling price − base price = margin
 ```
 
 Presented in the AXIOM house design at `axiom-margin-structure.html`.
+Open it as `axiom-margin-structure.html#light` for the light (paper) theme: the price list's paper
+palette and bronze glow, with the stone ridge etched at the foot. `AXIOM-Margin-Structure.pdf` and
+`AXIOM-Margin-Structure-Light.pdf` are their renders (A4, scale 0.7, backgrounds on).
 Per-lot data: `data/axiom-margin-structure.csv`.
 
 ## Catalogue totals — one of each of the 88 lots
