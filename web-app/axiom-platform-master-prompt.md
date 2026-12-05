@@ -204,11 +204,11 @@ the 79 lots**, never one page per lot (§2). A compound page carries, in this or
 
 1. **Identity.** Name, synonyms, compound class, molecular class, **every lot AXIOM supplies as a
    dose row** (10 mg / 20 mg / 30 mg …) with its own price and availability, presentation
-   (vial + reusable injection pen), and CAS number where a real one exists. Never invent a CAS
+   (pen or nasal spray), and CAS number where a real one exists. Never invent a CAS
    number or a molecular weight.
 2. **What has been studied.** Two to four short paragraphs describing what published research has
    *investigated*, in research models. Each claim carries a citation.
-3. **Handling.** Storage, reconstitution, stability, freeze–thaw, as laboratory practice. Migrate
+3. **Handling.** Storage and stability, as laboratory practice; pens and sprays ship ready to use. Migrate
    `window.REF_HANDLING` from the current site as the shared baseline and let a compound override it.
 4. **Verification.** Purity method (HPLC/MS), the threshold AXIOM holds, that every lot travels with
    its Certificate of Analysis, and a link to a sample CoA.

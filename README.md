@@ -23,7 +23,7 @@ it. Two documents apply to all of it:
 | Folder | What it is |
 | --- | --- |
 | `src/`, `supabase/`, `messages/` | The web app: public site, client Account, ops/owner Console |
-| `storefront/` | The stone storefront, a static demo shop with an EN / ID switch |
+| `storefront/` | The stone storefront: a static English showcase, ordered on WhatsApp |
 | `dosage-guide/` | The compound guide and the package card whose QR opens it, live on Vercel |
 | `business-proposal/` | The A4 price list, the order form, the proposal and the logo files |
 | `invoice/` | A standalone A4 invoice builder, also published as a Claude Artifact |
@@ -79,6 +79,7 @@ Print and brand collateral, set by hand and kept in the repository:
 ```
 business-proposal/axiom-pricelist-print.html    the A4 price list — 88 lots over 9 pathways, two pages
 business-proposal/AXIOM-Price-List.pdf          its render; edit the HTML, never the PDF
+business-proposal/AXIOM-Price-List-Light.pdf    the same sheet in the light (paper) theme
 business-proposal/order-form/                   the fillable A4 order form (build.cjs, then add-fields.py)
 business-proposal/axiom-peptide-pricelist.html  the internal sheet — cost basis and margin per lot
 business-proposal/assets/logo/                  the wordmark and logo-mark masters (SVG and PNG)
@@ -94,6 +95,19 @@ chromium --headless --no-pdf-header-footer \
   --print-to-pdf=business-proposal/AXIOM-Price-List.pdf \
   business-proposal/axiom-pricelist-print.html
 ```
+
+The light version is the same HTML with `#light` on the URL, so both themes always carry the same
+prices; render it to `AXIOM-Price-List-Light.pdf` after every change too:
+
+```
+chromium --headless --no-pdf-header-footer \
+  --print-to-pdf=business-proposal/AXIOM-Price-List-Light.pdf \
+  "file://$PWD/business-proposal/axiom-pricelist-print.html#light"
+```
+
+It uses the paper palette from `DESIGN.md` (bronze darkened to `--accent-deep` for contrast). The
+stone photograph's fades are baked against onyx, so the light sheets carry the same ridge etched in
+deep bronze on paper, held light under the research-use line.
 
 The header badge reads **For research use only**; the full research-use statement — in-vitro only,
 not for human or veterinary use, no dosing guidance — sits at the foot of both pages. The order form
@@ -242,25 +256,21 @@ live only in `dosage-guide/src/`, which is never published. Details in `dosage-g
 
 ## Stone storefront
 
-`storefront/` is a static HTML/CSS/JavaScript shop with hash routing and Python build scripts.
-It needs no Node build. Its pages are warm ivory with charcoal stone sections and bronze accents.
-There are 77 products (70 compounds, three devices and four apparel lines), each with its own stone
-photograph, across 184 page templates. The hero's three pens move independently with scroll and
-the cursor over a still stone background. An EN / ID switch shows every route in Bahasa
-Indonesia, and on phones a buy bar follows each product page. Sign-in, inventory, payment and
-order submission are demo features that connect to nothing.
+`storefront/` is a static site with hash routing and a small Python build. It shows 70 research compounds in 88 lots, the
+same as the price list, in English and without prices. Each compound has one page with its photograph, sizes, evidence,
+handling and verification. The order stays with the client on every page and is sent as one WhatsApp message.
 
 ```
 cd storefront
-python3 build.py && python3 verify_stone.py   # rebuild the generated files, check every photograph
+python3 build.py && python3 verify_stone.py   # rebuild index.html and data.js, check every photograph
 python3 package.py                            # AXIOM-storefront.html (standalone) and the ZIP
 python3 serve.py                              # http://127.0.0.1:8765
+node qa/check-site.cjs
 ```
 
-Edit `home-v2.html`, `stone-v3.css`, `design.js`, `pages.json`, `data.json` and `i18n-id.json`,
-never the generated files. The storefront is also a private Claude Artifact, republished with
-`python3 artifact.py`. Its working rules are in `storefront/CLAUDE.md` and the overview is in
-`storefront/README.md`.
+Edit `app.js`, `site.css`, `template.html` and `data.json`, never `index.html` or `data.js`. The storefront is also a private
+Claude Artifact, republished with `python3 artifact.py`. Its working rules are in `storefront/CLAUDE.md`, its design in
+`storefront/design.md` and the overview in `storefront/README.md`.
 
 ## Vial labels
 
@@ -279,11 +289,11 @@ sheet redraw on the right, then *Save as PDF* (paper A4, background graphics on;
 invoice prints correctly at any margin setting, set margins to None past that).
 
 Line items come from a dropdown of the full price list — 88 lots across the 9 pathways plus
-devices and apparel, 86 entries — generated from `invoice/AXIOM-Price-List-v1.0.pdf`, which
+the three devices, 91 entries — generated from `invoice/AXIOM-Price-List-v1.0.pdf`, which
 is committed beside it. Shipping is Rp 100.000 per 3 units at an address, capped at
 Rp 300.000 there, Jabodetabek, charged per address: add addresses under *Ship to*, route each
 line item to one, and each carries its own amount, calculated by default and overridable.
-`invoice/AXIOM-Invoice-Template.pdf` is what its default data prints to. The last sheet has the
+The *Sheet* switch prints the invoice dark (onyx, the default) or light (DESIGN.md's paper palette: paper `#F2EDE5`, ink `#070605`, deep-bronze accents, and the storefront's limestone in place of the dark rock). `invoice/AXIOM-Invoice-Template.pdf` and `invoice/AXIOM-Invoice-Template-Light.pdf` are what its default data prints to in each. The last sheet has the
 storefront's dark stone ridge (`storefront/assets/stone-dark.webp`) in its bottom-left corner.
 It is confined to the space below the payment block, shrinks as that space fills, and is
 replaced by the plain glow when the page is full.
@@ -297,8 +307,15 @@ after a change, run `python3 invoice/artifact.py`. It writes the page without it
 skeleton to `invoice/artifact/index.html` (ignored by git); publish that file to the same URL
 with `downloads` declared.
 
+*WhatsApp order*: paste the message a client sends from the storefront's order and the invoice
+fills in, with name, phone, address and every line at its catalogue price. The text may have lost its
+`*` marks or list numbers on the way. Anything missing or unplaced is listed, unplaced rows go in at
+Rp 0, and *Undo import* restores the invoice. `storefront/qa/check-site.cjs` sends every lot
+through it.
+
 *Import order form PDF* (or dropping the PDF on the page) fills an invoice from a client's
-filled-in `business-proposal/AXIOM-Order-Form.pdf`. It reads the form's fields, so it handles
+filled-in `business-proposal/AXIOM-Order-Form.pdf`, or the light-mode
+`AXIOM-Order-Form-Light.pdf`, which has the same fields. It reads the form's fields, so it handles
 forms filled on an iPhone, in Preview or in Acrobat, but not a printed-and-scanned one. Name,
 phone and address become the client, and each order row is matched to a catalogue lot by name
 and amount. The panel lists anything it had to guess or couldn't place, such as a size that isn't
@@ -315,8 +332,7 @@ authoritative; retire this file once the Console covers the offline case.
 `.github/workflows/ci.yml` runs on every pull request. It migrates and seeds Postgres 16, then
 runs the typecheck, copy lint, greps, bilingual check, SQL and reference gates, the build and
 the Playwright gates. For the storefront, it fails if a rebuild changes the committed generated
-files, then runs the hero, Indonesian and basket checks against the served site and the
-standalone file.
+files, then runs `qa/check-site.cjs` against the served site and the standalone file.
 
 ## Production
 
