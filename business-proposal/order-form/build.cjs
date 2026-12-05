@@ -2,7 +2,7 @@
 //   python3 extract-compounds.py && NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
 //   Light mode: THEME=light NODE_PATH="$(npm root -g)" node build.cjs && python3 add-fields.py
 //   (add-fields.py reads the theme from fields.json and writes AXIOM-Order-Form-Light.pdf;
-//   light mode draws stone-etched.jpg, the light price list's etched stone ridge, bottom-left)
+//   light mode draws stone-etched.jpg, the light price list's bronze ridge and glow band)
 // 1. Takes the brand fonts and wordmark from ../axiom-pricelist-print.html,
 //    and compound names + sizes from compounds.json (see extract-compounds.py)
 // 2. Renders order-form.html → order-form.flat.pdf with Chromium
