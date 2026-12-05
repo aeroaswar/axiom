@@ -6,6 +6,11 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 body[data-view=home]{--bar-bg:var(--stone)}
+/* The light price list's bronze glow (business-proposal/axiom-pricelist-print.html, html.light): bronze from the
+   top-right corner, and bronze over a faint brown rising from the bottom-left. One fixed layer behind every page,
+   so the paper reads as lit rather than flat; photographs, the hero and the footer cover it. */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(52% 40vh at 82% 8vh,rgba(200,138,78,.14),transparent 60%),radial-gradient(44% 34% at 14% 100%,rgba(200,138,78,.12),transparent 62%),radial-gradient(70% 46% at 30% 100%,rgba(124,76,36,.06),transparent 70%)}
+
 body.has-basket{padding-bottom:80px}
 main{flex:1;outline:0;min-width:0}
 h1,h2,h3,p,dd,li{overflow-wrap:anywhere}
@@ -47,9 +52,10 @@ i{font-style:normal}
 .icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;font-size:1.25rem}
 
 /* Header */
-.ribbon{background:var(--bar-bg,var(--paper));color:var(--muted);font-size:.75rem;text-align:center;padding:8px 16px 0}
+.ribbon{background:var(--bar-bg,transparent);color:var(--muted);font-size:.75rem;text-align:center;padding:8px 16px 0}
 .ribbon b{font-weight:500;color:var(--ink)}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bar-bg,var(--paper)) 92%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+body:not([data-view=home]) .bar{background:radial-gradient(52% 40vh at 82% calc(8vh - env(safe-area-inset-top,0px)),rgba(200,138,78,.14),transparent 60%),color-mix(in srgb,var(--paper) 92%,transparent)}
 .bar .wrap{display:flex;align-items:center;min-height:var(--bar);gap:8px}
 .brand{display:flex;align-items:center;min-height:2.75rem;margin-right:auto}
 .brand svg{width:172px;height:21px}
@@ -88,7 +94,7 @@ i{font-style:normal}
 .head .lead{margin-top:10px;max-width:46rem;font-size:1rem}
 
 /* Catalogue */
-.tools{position:sticky;top:calc(var(--bar) + env(safe-area-inset-top,0px));z-index:10;background:var(--paper);padding:8px 0 0;border-bottom:1px solid var(--line)}
+.tools{position:sticky;top:calc(var(--bar) + env(safe-area-inset-top,0px));z-index:10;background:radial-gradient(52% 40vh at 82% calc(8vh - var(--y,calc(var(--bar) + env(safe-area-inset-top,0px)))),rgba(200,138,78,.14),transparent 60%),var(--paper);padding:8px 0 0;border-bottom:1px solid var(--line)}
 .tools .wrap:first-child{display:flex;align-items:center;gap:20px}
 .search{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:3rem;padding:0 16px;background:var(--raise);border:1px solid var(--line-2);color:var(--muted)}
 .search:focus-within{outline:2px solid var(--ink);outline-offset:2px}
@@ -275,5 +281,5 @@ dialog form>footer{padding-left:22px;padding-right:22px}
 }
 @media (max-width:380px){.pair{grid-template-columns:1fr;gap:0}.bar .icon:not(.menu){display:none}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important}.btn:active,.link:active,.size button:active,.stepper button:active,.icon:active,.order-open:active{transform:none;opacity:.75}}
-@media (prefers-reduced-transparency:reduce){.bar{background:var(--bar-bg,var(--paper));-webkit-backdrop-filter:none;backdrop-filter:none}.basket{background:var(--raise)}}
+@media (prefers-reduced-transparency:reduce){.bar{background:var(--bar-bg,var(--paper));-webkit-backdrop-filter:none;backdrop-filter:none}body:not([data-view=home]) .bar{background:radial-gradient(52% 40vh at 82% calc(8vh - env(safe-area-inset-top,0px)),rgba(200,138,78,.14),transparent 60%),var(--paper)}.basket{background:var(--raise)}}
 @media (prefers-contrast:more){:root{--muted:#2b2923;--line:#1b1b1699;--line-2:#1b1b16cc}}

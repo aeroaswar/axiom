@@ -330,6 +330,7 @@
     else if (!same) scrollTo(0, 0);
     if (!first && !r.q.focus) main.focus({preventScroll: true});
     byLink = false;
+    lit();
   }
   var nav = $('#nav'), toggle = $('.menu');
   function menu(open) { nav.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); }
@@ -341,7 +342,11 @@
     byLink = true;
     if (a.getAttribute('href') === location.hash) { e.preventDefault(); render(); }
   });
-  addEventListener('scroll', function () { if (location.hash === here) places[here] = scrollY; }, {passive: true});
+  // The catalogue's sticky filter row repaints the page's bronze glow; it needs its live top to line the glow up
+  // with the fixed layer behind it before it sticks (site.css, .tools).
+  function lit() { var t = $('.tools', main); if (t) t.style.setProperty('--y', t.getBoundingClientRect().top + 'px'); }
+  addEventListener('scroll', function () { if (location.hash === here) places[here] = scrollY; lit(); }, {passive: true});
+  addEventListener('resize', lit);
   addEventListener('hashchange', render);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   render();

@@ -4,7 +4,7 @@ Rebuilt on 2026-12-01 around one page per compound and an order that stays with 
 
 ## Design requirements
 
-- Keep the authentic AXIOM wordmark and the paper, limestone, charcoal and restrained bronze palette. The ground is one continuous light; charcoal is ink, the primary button and the pens; bronze appears on hover.
+- Keep the authentic AXIOM wordmark and the paper, limestone, charcoal and restrained bronze palette. The ground is one continuous light, lit by the light price list's bronze glow (top-right, and rising from the bottom-left); charcoal is ink, the primary button and the pens; bronze appears on hover.
 - Clients should feel **calm** (`design.md`, genre Quiet). Sentence case, one thing to decide at a time, nothing moves but slow fades and the press of a button. Choosing a size in the catalogue moves nothing.
 - Stone is real photography, never a gradient or a cut-out. The hero is one limestone scene (`assets/hero-retatrutide.webp`, made by `hero_photo.py`); the pen is never faded or redrawn, and the copy clears it at every width.
 - Every compound uses its own stone photograph. Preserve all 70, with exact names, labels, quantities and dial artwork.
