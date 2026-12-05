@@ -93,16 +93,16 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:22px 0 66px;colo
 /* Light (paper) theme: open the page as axiom-margin-structure.html#light. The price list's
    paper palette (DESIGN.md: paper #F2EDE5, onyx ink, bronze darkened to --accent-deep for small
    text on a light ground), its bronze glow, and the same stone ridge etched in deep bronze on
-   paper at the foot of the page, under the closing note. The etching is opaque JPEG baked against
-   the paper, so the glows stay in the upper part of the page and never reach it. */
+   paper at the foot of the page, under the closing note. The glow is the price list's (its stone
+   pages: one bronze glow top right, 52% x 40% at 82% 8%), held to the screen as the price list
+   holds it to the sheet; it never reaches the etching, which is opaque JPEG baked on paper. */
 .stone{display:none}
 html.light{--bg:#F2EDE5;--ink:#070605;--muted:#4A443C;--muted-2:#5F584F;--accent:#7C4C24;--accent-bright:#7C4C24;
   --accent-deep:#7C4C24;--line:rgba(7,6,5,.16);--line-soft:rgba(7,6,5,.08);--accent-line:rgba(124,76,36,.45);
   --accent-soft:rgba(124,76,36,.07);--thin:#A3402A;background:#F2EDE5}
-html.light body{position:relative;min-height:100vh;background:
-   radial-gradient(62% 760px at 84% 0,rgba(200,138,78,.17),transparent 62%),
-   radial-gradient(50% 640px at 6% 1150px,rgba(200,138,78,.09),transparent 64%),
-   var(--bg);background-attachment:scroll;background-repeat:no-repeat}
+html.light body{position:relative;min-height:100vh;
+  background:radial-gradient(52% 40% at 82% 8%,rgba(200,138,78,.14),transparent 60%),var(--bg);
+  background-attachment:fixed}
 html.light .wrap{position:relative;z-index:1}
 html.light .wm-art path{fill:var(--ink)}
 html.light .stack .seg:nth-child(1),html.light .lg:nth-child(1) .sw{background:#7C4C24!important;color:#F2EDE5}
