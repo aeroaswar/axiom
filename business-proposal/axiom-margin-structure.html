@@ -2,7 +2,7 @@
 <script>if(location.hash==="#light")document.documentElement.classList.add("light")</script>
 <script>document.write("<style>@page{background:"+(document.documentElement.classList.contains("light")?"#F2EDE5":"#070605")+"}</style>")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@300;400;500&display=swap">
 <style>
 :root{
   --bg:#070605; --ink:#F2EDE5; --muted:#9C9488; --muted-2:#6A635A;
@@ -36,7 +36,7 @@ header.mast{display:grid;grid-template-columns:auto 1fr;column-gap:28px;
 .title h1,.title .meta{grid-column:2;text-align:right}
 @media(max-width:640px){header.mast{grid-template-columns:1fr}
   .logo{grid-row:1;margin-bottom:20px}.title h1{grid-row:2}.title h1,.title .meta{grid-column:1;text-align:left}}
-.title h1{font-family:var(--display);font-weight:200;font-size:clamp(28px,5vw,40px);margin:0;
+.title h1{font-family:var(--display);font-weight:300;font-size:clamp(28px,5vw,40px);margin:0;
   letter-spacing:.005em;color:var(--ink);line-height:1.05;text-wrap:balance}
 .title .meta{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:9px}
 
@@ -45,7 +45,7 @@ header.mast{display:grid;grid-template-columns:auto 1fr;column-gap:28px;
 .f{flex:1 1 190px;padding:15px 0 15px 14px;border-left:1px solid var(--accent-line)}
 .f + .f{margin-left:20px}
 .f .k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted-2);font-weight:500}
-.f .v{font-family:var(--display);font-weight:300;font-size:19px;margin-top:6px;color:var(--ink);letter-spacing:.005em}
+.f .v{font-family:var(--display);font-weight:400;font-size:19px;margin-top:6px;color:var(--ink);letter-spacing:.005em}
 .f .n{font-size:11.5px;color:var(--muted);margin-top:3px}
 
 section{padding:46px 0 0}
@@ -61,7 +61,7 @@ section{padding:46px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:18px}
 .lg{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;min-width:0}
 .sw{width:9px;height:9px;margin-top:5px;flex:none}
-.lg b{display:block;font-weight:500;color:var(--ink);font-size:12.5px;letter-spacing:.01em}
+.lg b{display:block;font-weight:400;color:var(--ink);font-size:12.5px;letter-spacing:.01em}
 .lg span{color:var(--muted);font-size:12px}
 
 .scroll{overflow-x:auto}
@@ -74,9 +74,9 @@ td{padding:6px 11px;border-bottom:1px solid var(--line-soft);text-align:right;co
 td.c{text-align:left;color:var(--ink);font-weight:400}
 td.q{text-align:left;color:var(--muted)}
 td.dim{color:var(--muted-2)}
-td.sell{color:var(--ink)}
+td.sell{color:var(--ink);font-weight:400}
 td.pctcol{padding-right:14px}
-.ix{font-family:var(--display);color:var(--accent);font-size:12px;letter-spacing:.06em;margin-right:9px}
+.ix{font-family:var(--display);font-weight:400;color:var(--accent);font-size:12px;letter-spacing:.06em;margin-right:9px}
 tbody tr:hover td{background:var(--accent-soft)}
 tbody tr:last-child td{border-bottom:none}
 tfoot td{padding:11px;border-top:1px solid var(--accent-line);color:var(--ink);font-weight:400;text-align:right}
