@@ -38,7 +38,7 @@
         <div class="field"><label for="f-address">Address<span class="req" aria-hidden="true">*</span></label><textarea id="f-address" name="address" rows="2" autocomplete="address-line1" maxlength="300" required aria-describedby="err-address" placeholder="Street and number"></textarea><p class="err" id="err-address" hidden></p></div>
         <div class="field"><label for="f-area">Area<span class="req" aria-hidden="true">*</span></label><input id="f-area" name="area" autocomplete="address-level3" maxlength="120" placeholder="Sub-district, district" required aria-describedby="err-area"><p class="err" id="err-area" hidden></p></div>
         <div class="field"><label for="f-city">City<span class="req" aria-hidden="true">*</span></label><input id="f-city" name="city" autocomplete="address-level2" maxlength="120" required aria-describedby="err-city"><p class="err" id="err-city" hidden></p></div>
-        <div class="field"><label for="f-postal">Postcode<span class="req" aria-hidden="true">*</span></label><input id="f-postal" name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="10" required aria-describedby="err-postal"><p class="err" id="err-postal" hidden></p></div>
+        <div class="field"><label for="f-postal">Postcode<span class="req" aria-hidden="true">*</span></label><input id="f-postal" name="postal" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" required aria-describedby="err-postal"><p class="err" id="err-postal" hidden></p></div>
         <div class="field"><label for="f-detail">Address details</label><input id="f-detail" name="detail" autocomplete="address-line2" maxlength="200" placeholder="Block, unit, landmark"></div>
         <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="2" maxlength="400"></textarea></div>
       </div></section>
@@ -47,5 +47,5 @@
   <button type="submit" class="btn wide"><svg aria-hidden="true"><use href="#i-send"></use></svg>Send request</button>
   <p class="status" role="status"></p></footer>
 </form></dialog>
-<script src="data.js?v=8d528afacd"></script><script src="app.js?v=c5fa5a5862"></script>
+<script src="data.js?v=8d528afacd"></script><script src="app.js?v=1c59866e1e"></script>
 </body></html>

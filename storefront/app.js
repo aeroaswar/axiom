@@ -110,7 +110,9 @@
     if (e.target.closest('[data-clear]')) { order = {}; tried = false; $$('.err', dialog).forEach(function (p) { p.hidden = true; }); set('', 0); try { localStorage.setItem(KEY, '{}'); } catch (x) {} paint(); $('.empty .btn', dialog).focus(); }
   });
   dialog.addEventListener('close', paint);
-  ['name', 'phone', 'address', 'area', 'city', 'postal', 'detail', 'notes'].forEach(function (k) { form.elements[k].addEventListener('input', function () { details[k] = this.value; if (tried) validate(); }); });
+  ['name', 'phone', 'address', 'area', 'city', 'postal', 'detail', 'notes'].forEach(function (k) { form.elements[k].addEventListener('input', function () {
+    if (k === 'postal') this.value = this.value.replace(/\D/g, '').slice(0, 5);  // Indonesian postcodes are five digits
+    details[k] = this.value; if (tried) validate(); }); });
   form.elements.ruo.addEventListener('change', function () { details.ruo = this.checked; if (tried) validate(); });
   function problem(key, control, text) {
     var p = $('#err-' + key);
