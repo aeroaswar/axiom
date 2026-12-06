@@ -34,14 +34,14 @@ Quiet tokens: press scales to 0.97 in 100ms, colours ease in 200ms, a page arriv
 Calm, exact, plain. English only; "Catalogue", never "Shop"; no prices.
 1. Empty: "Nothing chosen yet. Tap a size to add it."
 2. Not found: "Nothing matches “zzzz”. Check the spelling, or search by abbreviation."
-3. Copy failed: "This browser did not allow copying. Use Send on WhatsApp."
-4. Sent: "WhatsApp is opening with your order. Press send there to place it."
+3. Copy failed: "This browser did not allow copying. Use Send request."
+4. Sent: "WhatsApp is opening with your request. Press send there to place it."
 5. Missing detail: "Add your name."
 
 ## 6. Designed states
 | State | Where | Action |
 | --- | --- | --- |
-| Empty | the order; a search that finds nothing | tap a size; show all compounds |
+| Empty | the request panel shows only "Nothing chosen yet" and the way to the catalogue; a search that finds nothing | open the catalogue; show all compounds |
 | Loading | photographs show their stone colour, then fade in | none |
 | Error | a missing name or confirmation, said beside it | the field takes focus |
 | Win | the order is ready: one line under the button | press send in WhatsApp |
@@ -49,7 +49,7 @@ Calm, exact, plain. English only; "Catalogue", never "Shop"; no prices.
 ## 7. The path
 1. **Find.** Pathways with one photograph each and every compound as a row: name, what it is, sizes. Search filters as you type; the address keeps it.
 2. **Decide.** One page per compound. Photograph, name, one sentence, sizes; then evidence, handling, verification.
-3. **Order.** Tap a size anywhere. The bar shows what is chosen; the panel takes quantities and details and sends it.
+3. **Request.** Tap a size anywhere. The bar shows what is chosen; the panel ("Your request") takes quantities and details in grouped rows and sends them with "Send request", which opens WhatsApp.
 
 ## 8. Layout (apple-look, `layout.md`)
 - Regular width (over 700px): one label column and one content column on reading pages; picture beside choice. Compact: one column.

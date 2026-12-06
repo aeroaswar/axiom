@@ -1,5 +1,6 @@
-"""The compound guide's facts for the storefront: the plain-language summary, class line, half-life, route,
-storage, evidence status and cautions, read from ../dosage-guide/compounds.js at build time.
+"""The compound guide's facts, read from ../dosage-guide/compounds.js at build time. The storefront uses only the
+class line, storage and evidence status (build.py); the summaries, cautions, half-life and route address a person
+using the compound and stay in the guide.
 
 Doses, cadence, timing and protocols stay in the dosage guide. The storefront is Research Use Only and says on every
 compound page that it gives no dosing or usage guidance, so none of those fields are read here.

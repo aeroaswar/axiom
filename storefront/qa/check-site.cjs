@@ -3,7 +3,7 @@
 const {launch}=require('./browser.cjs');
 const assert=require('node:assert/strict'),path=require('path');
 const URL_=process.env.AXIOM_TEST_URL||'http://127.0.0.1:8765/#/';
-const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|sign in|checkout|apparel|\bmerch\b|\bshop\b|\bvials?\b|lyophili|reconstitut|once mixed|\bdevices?\b|red.light|leg compression|once a week|per week|\btwice\b/i;
+const BANNED=/\bRp\b|\bIDR\b|rupiah|Indones|Bahasa|\bWIB\b|basket|certificate|\bCoA\b|\bquotes?\b|account|subscri|\bprices?\b|sign in|checkout|apparel|\bmerch\b|\bshop\b|\bvials?\b|lyophili|reconstitut|once mixed|\bdevices?\b|red.light|leg compression|once a week|per week|\btwice\b|under the skin|into muscle|by mouth|half-life|appetite|weight[- ]loss|fat[- ]loss|side effects?|your body|\binjections?\b|wellness|human-performance/i;
 const go=async(p,r)=>{await p.evaluate(h=>{location.hash=h;},r);await p.waitForTimeout(160);};
 (async()=>{
 const browser=await launch(),errors=[],ctx=await browser.newContext({viewport:{width:1440,height:900}}),opened=[];
@@ -23,7 +23,9 @@ for(const r of ['/','/catalogue','/standard','/faq','/contact',...data.compounds
 assert.deepEqual(bad,{});
 // One page holds what the two used to.
 await go(page,'/catalogue/retatrutide');
-for(const t of ['Aimed at three appetite','Not a licensed medicine.','About 6 days','Under the skin','Studied in people','Supplied as a ready solution in a sealed pen. Keep it in the fridge, 2–8 °C.','HPLC / MS','≥ 98%','Also in Metabolic','It is not usage guidance.']) assert.ok((await page.locator('main').innerText()).includes(t),t);
+for(const t of ['For in-vitro laboratory research only.','Not a medicine, food, cosmetic or supplement, and not for human or veterinary use.','Supplied as a ready solution in a sealed pen. Store refrigerated at 2–8 °C, protected from light. Do not freeze.','HPLC / MS','≥ 98%','Also in Metabolic','It is not usage guidance.']) assert.ok((await page.locator('main').innerText()).includes(t),t);
+// Research Use Only: no compound page speaks to a person using it (route, half-life, cautions, summaries).
+for(const t of ['Route','Half-life','Under the skin','appetite','your ','Evidence']) assert.ok(!(await page.locator('main').innerText()).includes(t),'retatrutide says '+t);
 await go(page,'/catalogue/semax');assert.ok((await page.locator('main').innerText()).includes('sealed spray bottle'));assert.ok((await page.locator('.lots').innerText()).includes('Nasal spray'));
 // Photographs load, the hero scene among them.
 await go(page,'/');await page.waitForTimeout(500);assert.ok(await page.locator('.scene>img').evaluate(i=>i.naturalWidth>2000));await go(page,'/catalogue/mots-c');await page.waitForTimeout(400);assert.ok(await page.locator('.top figure img').evaluate(i=>i.naturalWidth>=640));
@@ -54,7 +56,7 @@ assert.equal(await page.locator('.jump [aria-current]').textContent(),'Neuro');
 await page.locator('.row[data-slug=dihexa] h3 a').focus();await page.waitForTimeout(900);assert.ok((await page.locator('#p-neuro .look img').last().getAttribute('alt')).startsWith('Dihexa'));
 // The order: what is missing is said, then the exact message goes to WhatsApp, and details are stored nowhere.
 await page.locator('.order-open').click();await page.locator('#order .wide').click();
-assert.equal(await page.locator('#err-name').textContent(),'Add your name.');assert.equal(await page.locator('#err-ruo').textContent(),'Confirm the order is for research use only.');assert.equal(opened.length,0);
+assert.equal(await page.locator('#err-name').textContent(),'Add your name.');assert.equal(await page.locator('#err-ruo').textContent(),'Confirm the request is for research use only.');assert.equal(opened.length,0);
 await page.locator('#f-name').fill('Test Client');await page.locator('#f-phone').fill('+62 812 0000 0000');await page.locator('#f-address').fill('Line one\nLine two');await page.locator('#f-notes').fill('Courier after 3 x call');await page.locator('#f-ruo').check();
 const [chat]=await Promise.all([ctx.waitForEvent('page'),page.locator('#order .wide').click()]);await chat.waitForLoadState();
 const url=new URL(opened[0]);assert.equal(url.pathname,'/628128573396');const text=url.searchParams.get('text');

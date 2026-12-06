@@ -20,3 +20,8 @@ tsconfig.tsbuildinfo
 .look.mjs
 .keys.mjs
 invoice/artifact/
+
+# Local agent-tool state (not project files)
+.claude-flow/
+.omc/
+storefront/.claude/
