@@ -10,6 +10,7 @@ Rebuilt on 2026-12-01 around one page per compound and an order that stays with 
 - Every compound uses its own stone photograph. Preserve all 70, with exact names, labels, quantities and dial artwork.
 - 70 compounds in 88 lots, the same as the price list (`../business-proposal/axiom-pricelist-print.html`); `pricelist.py` stops the build on any difference in compounds, sizes, prices or categories. Compounds only: the three devices stay in `data.json` for other tools.
 - One page per compound: photograph, class line, sizes, status, handling, verification, others in its pathway. Research Use Only: the page carries identity, status, handling and verification only. The dosage guide (`guide.py`) supplies the class line, storage and regulatory status; its summaries, cautions, half-life, route, doses, cadence, timing and protocols never reach the storefront, and `build.py` stops on wording that reads as human use.
+- `/guide` (and `/guide/<compound>`) is only a redirect to the dosage guide's own address (`vercel.json`); the owner chose to keep the guide off this site. Nothing on the storefront links to it.
 - All pens ship ready to use (the owner confirmed it), and the sprays are ready solutions. Nothing mentions vials, powder or mixing; the build fails on it.
 - The listing is the Catalogue, never the Shop. English only. No prices, basket, plans, accounts, certificates, price list or mention of Indonesia.
 - The order is a panel on every page with a bar that shows what is chosen. Clients set quantities, add their details and send one WhatsApp message (+62 812 857 3396); what they chose and typed is bold (`*…*`). Chosen sizes are kept in the browser; name, phone, address and notes are not. `../invoice/axiom-invoice-a4.html` reads this message: change `message()` in `app.js` and `waParse` there together.
@@ -23,6 +24,7 @@ Rebuilt on 2026-12-01 around one page per compound and an order that stays with 
 | --- | --- |
 | `app.js` | The views (home, catalogue, compound, standard, FAQ, contact), routes and the order |
 | `site.css` | The one stylesheet |
+| `vercel.json` | The `/guide` redirect to the dosage guide; nothing else |
 | `template.html` | The shell: header, footer, order panel, icons |
 | `data.json` | Source product data, with prices and stock for other tools |
 | `build.py` | Writes `index.html` and `data.js` from the above, the price list and the dosage guide |
