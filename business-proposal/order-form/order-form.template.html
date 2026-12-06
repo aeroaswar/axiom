@@ -14,9 +14,8 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:v
 
 /* ---------- masthead: brand left, document name right, one band ---------- */
 .mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
-.kick{font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:12px}
-.wm{display:block;width:290px;height:auto}
-.mast h1{font-family:var(--display);font-weight:300;font-size:36px;line-height:.9;margin:0;color:var(--ink);letter-spacing:.01em}
+.wm{display:block;width:210px;height:auto}
+.mast h1{font-family:var(--display);font-weight:300;font-size:32px;line-height:.9;margin:0;color:var(--ink);letter-spacing:.01em}
 
 /* ---------- sections ---------- */
 .sec{margin-bottom:13px}
@@ -70,17 +69,19 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:v
 .ruo{margin-top:7px;font-size:9px;color:var(--muted-2);text-align:center;letter-spacing:.03em}
 
 /* ---------- light mode: the light price list's paper theme ----------
-   Same palette as axiom-pricelist-print.html#light, and the same stone ridge etched in deep
-   bronze on paper, in the same corner and at the same scale. The order form's compound list runs
-   lower than the price list's tables, so only the top of the etching shows, with the ridge under
-   the footer, as if the stone sat lower in the corner. The etching is opaque JPEG with
-   the paper (#F2EDE5) baked in, so the page keeps exactly that paper and drops the lower glow. */
+   Same palette as axiom-pricelist-print.html#light, and the same lower background: the stone
+   ridge etched in deep bronze, lit by a bronze glow rising from the bottom-left corner over a
+   faint brown one. Glow and ridge are one opaque JPEG band (stone-band-light.jpg, 210 x 100 mm,
+   baked by bake-band.py; every edge it shares with the page is plain paper #F2EDE5, no alpha).
+   The compound list runs lower than the price list's tables, so the stone sits lower in the
+   corner, its crest under the how-to-order line; the band starts below the last field, and the
+   ridge is held light under the text it reaches so every line keeps 4.5:1. */
 .wm path{fill:var(--wm)}
 :root{--wm:#F2EDE5}
 body.light{--bg:#F2EDE5;--ink:#070605;--wm:#070605;--muted:#4A443C;--muted-2:#5F584F;--accent:#7C4C24;--accent-bright:#7C4C24;--accent-deep:#7C4C24;--line:rgba(7,6,5,.16);--line-2:rgba(7,6,5,.28);--line-soft:rgba(7,6,5,.08);--accent-line:rgba(124,76,36,.45);--field:#FFFFFF}
-body.light .page{background:radial-gradient(52% 40% at 82% 8%,rgba(200,138,78,.14),transparent 60%),var(--bg)}
-.stone{display:none;position:absolute;z-index:0;left:0;bottom:0;width:110mm;height:28mm;pointer-events:none;
-  background:url({{STONE_LIGHT}}) left top/110mm auto no-repeat}
+body.light .page{background:radial-gradient(52% 40% at 82% 8%,rgba(200,138,78,.16),transparent 60%),var(--bg)}
+.stone{display:none;position:absolute;z-index:0;left:0;bottom:0;width:210mm;height:100mm;pointer-events:none;
+  background:url({{STONE_LIGHT}}) 0 0/100% 100% no-repeat}
 body.light .stone{display:block}
 .page>*:not(.stone){position:relative;z-index:1}
 body.light .box{box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -93,7 +94,6 @@ body.light .confirm{background:rgba(124,76,36,.07)}
   <div class="stone"></div>
   <header class="mast">
     <div>
-      <div class="kick">Human Performance &amp; Longevity</div>
       <svg class="wm" viewBox="0 0 582 70" aria-label="AXIOM"><path fill-rule="evenodd" d="{{WM_PATH}}"/></svg>
     </div>
     <h1>Order Form</h1>
