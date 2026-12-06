@@ -76,6 +76,8 @@
     --bg-86:rgba(242,237,229,.86); --bg-94:rgba(242,237,229,.94); --bg-0:rgba(242,237,229,0);
     --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
     --stone:url(assets/stone-light.jpg); --stone-w:clamp(600px,100vw,1400px); --stone-ar:1240/591; --stone-o:.5;
+    /* The band's own paper would lighten the glow where it overlaps it: fade its top and right edges out. */
+    --stone-mask:radial-gradient(100% 100% at 0 100%,#000 50%,transparent 100%);
     color-scheme:light;
 }
 @media (prefers-color-scheme:light){
@@ -90,6 +92,8 @@
     --bg-86:rgba(242,237,229,.86); --bg-94:rgba(242,237,229,.94); --bg-0:rgba(242,237,229,0);
     --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
     --stone:url(assets/stone-light.jpg); --stone-w:clamp(600px,100vw,1400px); --stone-ar:1240/591; --stone-o:.5;
+    /* The band's own paper would lighten the glow where it overlaps it: fade its top and right edges out. */
+    --stone-mask:radial-gradient(100% 100% at 0 100%,#000 50%,transparent 100%);
     color-scheme:light;
   }
 }
@@ -98,7 +102,7 @@
    the root takes the reader's text-size setting, so the whole page scales with it. */
 html{font-size:17px}
 @supports (font:-apple-system-body) and (-webkit-touch-callout:none){html{font:-apple-system-body}}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 body{
   background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;
   -webkit-font-smoothing:antialiased;padding-bottom:calc(70px + env(safe-area-inset-bottom));
@@ -109,7 +113,7 @@ body{
    against their page colour, so they fade into it with no edge. Fixed: the page scrolls over it. */
 body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
 body::before{inset:0;background:var(--glow-sheet)}
-body::after{left:0;bottom:0;width:var(--stone-w);aspect-ratio:var(--stone-ar);background:var(--stone) left bottom/100% 100% no-repeat;opacity:var(--stone-o)}
+body::after{left:0;bottom:0;width:var(--stone-w);aspect-ratio:var(--stone-ar);background:var(--stone) left bottom/100% 100% no-repeat;opacity:var(--stone-o);-webkit-mask-image:var(--stone-mask,none);mask-image:var(--stone-mask,none)}
 @media (prefers-contrast:more){body::before,body::after{display:none}}
 b,strong{font-weight:500}
 a{color:inherit;text-decoration:none}
@@ -120,7 +124,7 @@ a{color:inherit;text-decoration:none}
 /* ---------- Top bar ---------- */
 /* Opaque, and painted with the page's own glow at the same place, so it has no edge. */
 .bar{
-  position:sticky;top:0;z-index:20;background:var(--glow-sheet) 0 0/100vw 100vh no-repeat,var(--bg);
+  position:sticky;top:0;z-index:20;background:var(--glow-sheet) 0 0/100vw 100vh no-repeat,var(--bg);background-size:100vw 100dvh,auto;
   padding-top:env(safe-area-inset-top);
 }
 .bar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;height:56px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
@@ -535,13 +539,16 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
   margin:18px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l))}
 .catbar{border-bottom:1px solid var(--line-soft)}
 .catbar>i{display:none}
-/* Over the stone it is clear. Once it sticks under the bar, it frosts, so the list scrolls
-   under it unseen; the glow is pinned to the viewport so it lines up with the page's. */
-.catbar.stuck{background:var(--glow-sheet) fixed,var(--bg-94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.catbar:not(.stuck)::before,.catbar:not(.stuck)::after{display:none}
-.catbar::before,.catbar::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:1;pointer-events:none}
-.catbar::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
-.catbar::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+/* Over the stone it is clear. Once it sticks under the bar, a full-width band behind it carries
+   the page's own glow at the same place as the bar does, so bar and band read as one surface
+   and the list scrolls under them unseen. */
+.catbar::before{content:"";display:none;position:absolute;z-index:-1;top:0;bottom:-1px;left:calc(50% - 50vw);width:100vw;pointer-events:none;
+  background:var(--glow-sheet) 0 calc(-56px - env(safe-area-inset-top))/100vw 100vh no-repeat,var(--bg);background-size:100vw 100dvh,auto;border-bottom:1px solid var(--line-soft)}
+.catbar.stuck::before{display:block}
+.catbar.stuck{border-bottom-color:transparent}
+/* Chips scrolled sideways fade out in the side padding, over whatever is behind them. */
+.cats{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad-l),#000 calc(100% - var(--pad-r)),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--pad-l),#000 calc(100% - var(--pad-r)),transparent)}
 .toc-bar{margin-top:0}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px var(--pad-r) 10px var(--pad-l);scrollbar-width:none;scroll-padding-inline:var(--pad-l)}
 .cats::-webkit-scrollbar{display:none}
@@ -552,7 +559,7 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
 .chip:active{opacity:.6;transition-duration:0s}
 .hits{font-size:0.7647rem;color:var(--muted);margin-top:10px;min-height:1.2em}
 .grp{scroll-margin-top:calc(56px + 66px + env(safe-area-inset-top))}
-@media (prefers-reduced-transparency:reduce){.catbar.stuck{background:var(--bg)}.cats{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){.cats{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 /* Touch feedback, and the system motion setting. */
 .pick:active,.reg:active,.day:active,.item:active,.btn-cal:active,.bar .back:active,.mark:active{opacity:.6;transition-duration:0s}
@@ -611,7 +618,6 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
   #sched-wrap>.sched-h:first-child{margin-top:0}
   .sched-empty .sched-pre{grid-template-columns:repeat(8,minmax(0,1fr))}
   .page-index .cats{flex-wrap:wrap}
-  .page-index .catbar::before,.page-index .catbar::after{display:none}
 
   .sched-empty{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:26px 24px;
     font-size:0.8235rem;line-height:1.6;color:var(--muted)}
