@@ -66,7 +66,7 @@
   });
 
   var dialog = $('#order'), form = $('form', dialog), list = $('.lines', dialog), status = $('.status', dialog), basket = $('.basket');
-  var details = {name: '', phone: '', address: '', notes: '', ruo: false}, tried = false;
+  var details = {name: '', phone: '', address: '', area: '', city: '', postal: '', detail: '', notes: '', ruo: false}, tried = false;
   function line(lot) {
     var li = document.createElement('li');
     li.dataset.sku = lot.sku;
@@ -110,7 +110,7 @@
     if (e.target.closest('[data-clear]')) { order = {}; tried = false; $$('.err', dialog).forEach(function (p) { p.hidden = true; }); set('', 0); try { localStorage.setItem(KEY, '{}'); } catch (x) {} paint(); $('.empty .btn', dialog).focus(); }
   });
   dialog.addEventListener('close', paint);
-  ['name', 'phone', 'address', 'notes'].forEach(function (k) { form.elements[k].addEventListener('input', function () { details[k] = this.value; if (tried) validate(); }); });
+  ['name', 'phone', 'address', 'area', 'city', 'postal', 'detail', 'notes'].forEach(function (k) { form.elements[k].addEventListener('input', function () { details[k] = this.value; if (tried) validate(); }); });
   form.elements.ruo.addEventListener('change', function () { details.ruo = this.checked; if (tried) validate(); });
   function problem(key, control, text) {
     var p = $('#err-' + key);
@@ -121,7 +121,12 @@
   function validate() {
     var n = total();
     return [problem('lines', null, n ? '' : 'Choose at least one size.'),
-      problem('name', form.elements.name, details.name.trim() ? '' : 'Add your name.'),
+      problem('name', form.elements.name, details.name.trim() ? '' : 'Required'),
+      problem('phone', form.elements.phone, !details.phone.trim() ? 'Required' : (details.phone.match(/\d/g) || []).length < 6 ? 'Enter a valid phone number.' : ''),
+      problem('address', form.elements.address, details.address.trim() ? '' : 'Required'),
+      problem('area', form.elements.area, details.area.trim() ? '' : 'Required'),
+      problem('city', form.elements.city, details.city.trim() ? '' : 'Required'),
+      problem('postal', form.elements.postal, !details.postal.trim() ? 'Required' : /^\d{5}$/.test(details.postal.trim()) ? '' : 'Enter a 5-digit postcode.'),
       problem('ruo', form.elements.ruo, !n || details.ruo ? '' : 'Confirm the request is for research use only.')].filter(Boolean);
   }
   // What the client chose and typed is bold in the chat: WhatsApp reads *text* as bold. The invoice builder reads this message.
@@ -130,8 +135,11 @@
     var text = ['Hello AXIOM, I would like to order:', ''];
     chosen().forEach(function (l, i) { text.push((i + 1) + '. ' + bold(l.line + ' × ' + order[l.sku])); });
     text.push('');
+    // The address parts join on one line, street to postal code, which the invoice reads as the client's address.
+    var t = function (k) { return details[k].trim(); };
+    var all = {address: [t('address'), t('detail'), t('area'), [t('city'), t('postal')].filter(Boolean).join(' ')].filter(Boolean).join('\n')};
     [['Name', 'name'], ['Phone', 'phone'], ['Address', 'address'], ['Notes', 'notes']].forEach(function (d) {
-      var v = details[d[1]].trim().replace(/\s*\n\s*/g, ', ');
+      var v = (d[1] in all ? all[d[1]] : details[d[1]]).trim().replace(/\s*\n\s*/g, ', ');
       if (v) text.push(d[0] + ': ' + bold(v));
     });
     text.push('', 'I confirm this order is for research use only.');
@@ -151,12 +159,6 @@
     a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     status.textContent = 'The chat is opening with your request. Press send there to place it.';
-  });
-  $('[data-copy]', dialog).addEventListener('click', function () {
-    if (!ready()) return;
-    function failed() { status.textContent = 'This browser did not allow copying. Use Send request.'; }
-    if (!navigator.clipboard || !navigator.clipboard.writeText) return failed();
-    navigator.clipboard.writeText(message()).then(function () { status.textContent = 'Copied. Paste it into your chat with AXIOM.'; }, failed);
   });
 
   // ---------- views ----------
@@ -273,8 +275,7 @@
     return head('Questions', 'What researchers ask before the first request.') + '<div class="wrap facts">' + qa.map(function (x) { return statement(x[0], x[1]); }).join('') + '</div>';
   }
   function contact() {
-    return head('Contact', 'One team, one line. Requests and questions go to the same chat.') + '<div class="wrap facts"><section class="split"><h2>Chat</h2><div><p class="big"><a href="https://wa.me/' + DATA.whatsapp + '" target="_blank" rel="noopener">+62 812 857 3396</a></p><p>Monday to Saturday · working hours</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '">' + icon('i-wa') + 'Send a message</a></div></section>' +
-      '<section class="split"><h2>Requests</h2><div><p>Choose a product and its size, then send the request in the chat. The message names what you chose, and AXIOM confirms the rest there.</p><a class="link" href="#/catalogue">Catalogue</a></div></section></div>';
+    return head('Contact', 'Requests and questions go to the same chat.') + '<div class="wrap facts"><section class="split"><h2>Requests</h2><div><p>Choose a product and its size, then send the request. It opens the chat with AXIOM, which confirms the rest there.</p><p>Monday to Saturday · working hours</p><a class="btn" href="#/catalogue">Open the catalogue</a></div></section></div>';
   }
 
   // ---------- routes ----------
