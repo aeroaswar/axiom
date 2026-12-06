@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>AXIOM — Compound Guide</title>
 <meta name="description" content="What each AXIOM compound does, how often and when to take it, how strong the evidence is, and how many doses are in your pen." />
-<meta name="theme-color" content="#070605" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#070605" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)" />
+<meta name="color-scheme" content="dark light" />
 <meta name="robots" content="noindex" />
 <link rel="canonical" href="https://axiom-guide-weld.vercel.app/" />
 <meta property="og:type" content="website" />
@@ -26,6 +27,8 @@
 <link rel="preload" href="assets/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="compounds.js" as="script" />
 <script>
+  /* A theme chosen with the button is applied before the first paint, so it never flashes. */
+  try { var th = localStorage.getItem("axiom-theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
   /* A direct link to a compound hides the static home intro until the page draws. */
   if (location.hash.length > 1 || /[?&]c=/.test(location.search) || /^\/[a-z0-9-]+\/?$/.test(location.pathname) && location.pathname !== "/index.html")
     document.documentElement.classList.add("deep");
@@ -43,6 +46,10 @@
   --accent:#C88A4E; --accent-bright:#E7B173; --accent-deep:#7C4C24;
   --accent-soft:rgba(200,138,78,.14); --accent-line:rgba(200,138,78,.34);
   --panel:#0d0b09; --panel-2:#131010;
+  --text-2:#d8d1c6; --text-strong:#e6e0d8; --sel-ink:#0a0704; --field-focus:#171310;
+  --flag-bg:rgba(200,138,78,.09); --glow:rgba(231,177,115,.65);
+  --bg-86:rgba(7,6,5,.86); --bg-0:rgba(7,6,5,0);
+  --tone-ok:#7FA87F; --tone-mid:#C88A4E; --tone-open:#9c9488;
   --brand:"Jost","Century Gothic",system-ui,sans-serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
   --display:var(--sans);
@@ -50,6 +57,34 @@
   /* Side gutters clear the notch and rounded corners in landscape (viewport-fit=cover). */
   --pad-l:max(var(--pad),env(safe-area-inset-left)); --pad-r:max(var(--pad),env(safe-area-inset-right));
   color-scheme:dark;
+}
+/* Light: the same warm palette on paper. Chosen by the phone's setting (Auto), or
+   by the theme button, which sets data-theme on <html>. */
+:root[data-theme="light"]{
+    --bg:#F7F4EF; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
+    --line:rgba(27,23,18,.14); --line-2:rgba(27,23,18,.26); --line-soft:rgba(27,23,18,.08);
+    --accent:#9A5F2C; --accent-bright:#85501F; --accent-deep:#6B3F18;
+    --accent-soft:rgba(154,95,44,.12); --accent-line:rgba(154,95,44,.45);
+    --panel:#FFFFFF; --panel-2:#F0EBE3;
+    --text-2:#3A332B; --text-strong:#241F19; --sel-ink:#FFFFFF; --field-focus:#FFFFFF;
+    --flag-bg:rgba(154,95,44,.08); --glow:rgba(154,95,44,.35);
+    --bg-86:rgba(247,244,239,.86); --bg-0:rgba(247,244,239,0);
+    --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
+    color-scheme:light;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#F7F4EF; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
+    --line:rgba(27,23,18,.14); --line-2:rgba(27,23,18,.26); --line-soft:rgba(27,23,18,.08);
+    --accent:#9A5F2C; --accent-bright:#85501F; --accent-deep:#6B3F18;
+    --accent-soft:rgba(154,95,44,.12); --accent-line:rgba(154,95,44,.45);
+    --panel:#FFFFFF; --panel-2:#F0EBE3;
+    --text-2:#3A332B; --text-strong:#241F19; --sel-ink:#FFFFFF; --field-focus:#FFFFFF;
+    --flag-bg:rgba(154,95,44,.08); --glow:rgba(154,95,44,.35);
+    --bg-86:rgba(247,244,239,.86); --bg-0:rgba(247,244,239,0);
+    --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
+    color-scheme:light;
+  }
 }
 *{box-sizing:border-box;margin:0;padding:0}
 /* Dynamic Type: sizes are in rem against a 17 px body, Apple's default. On iPhone and iPad
@@ -62,7 +97,7 @@ body{
   -webkit-font-smoothing:antialiased;padding-bottom:calc(70px + env(safe-area-inset-bottom));
 }
 a{color:inherit;text-decoration:none}
-::selection{background:var(--accent);color:#0a0704}
+::selection{background:var(--accent);color:var(--sel-ink)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
 .tnum{font-variant-numeric:tabular-nums}
 
@@ -74,7 +109,7 @@ a{color:inherit;text-decoration:none}
 }
 /* Scroll edge: content fades under the bar instead of meeting a hard rule. */
 .bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
-  background:linear-gradient(rgba(7,6,5,.86),rgba(7,6,5,0))}
+  background:linear-gradient(var(--bg-86),var(--bg-0))}
 .bar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;height:56px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
 .mark{grid-column:2;display:flex;align-items:center;min-height:44px;padding:0 8px;border-radius:8px}
 .mark:focus-visible{outline-offset:2px}
@@ -91,7 +126,7 @@ a{color:inherit;text-decoration:none}
 .hero{padding:34px 0 26px;border-bottom:1px solid var(--line-soft)}
 .cat{display:inline-flex;align-items:center;min-height:26px;vertical-align:middle;font-size:0.7647rem;color:var(--accent);margin-bottom:14px;font-weight:600}
 h1{font-family:var(--brand);font-weight:300;font-size:clamp(1.88rem,8.5vw,2.7rem);line-height:1.08;letter-spacing:-.015em}
-.what{color:#d8d1c6;font-size:0.9412rem;line-height:1.6;margin-top:14px;max-width:52ch}
+.what{color:var(--text-2);font-size:0.9412rem;line-height:1.6;margin-top:14px;max-width:52ch}
 .cls{color:var(--muted-2);font-size:0.7647rem;margin-top:12px}
 
 /* At-a-glance strip */
@@ -106,9 +141,9 @@ h1{font-family:var(--brand);font-weight:300;font-size:clamp(1.88rem,8.5vw,2.7rem
 .ev-dot{width:7px;height:7px;border-radius:50%;background:var(--tone,var(--accent));flex:none}
 .ev-label{font-size:0.7647rem;font-weight:600;color:var(--tone,var(--accent))}
 .ev p{font-size:0.7941rem;color:var(--muted);line-height:1.62}
-.tone-solid{--tone:#7FA87F}
-.tone-mid{--tone:#C88A4E}
-.tone-open{--tone:#9c9488}
+.tone-solid{--tone:var(--tone-ok)}
+.tone-mid{--tone:var(--tone-mid)}
+.tone-open{--tone:var(--tone-open)}
 
 /* ---------- Sections ---------- */
 section{padding:36px 0;border-bottom:1px solid var(--line-soft)}
@@ -129,7 +164,7 @@ h2{font-family:var(--sans);font-weight:600;font-size:1.2941rem;letter-spacing:-.
 .day i{width:5px;height:5px;border-radius:50%;background:var(--line-2);font-style:normal}
 .day.on{border-color:var(--accent-line);background:var(--accent-soft)}
 .day.on span{color:var(--accent-bright)}
-.day.on i{background:var(--accent-bright);box-shadow:0 0 9px rgba(231,177,115,.65)}
+.day.on i{background:var(--accent-bright);box-shadow:0 0 9px var(--glow)}
 .note{font-size:0.7941rem;color:var(--muted);line-height:1.65}
 
 /* ---------- Timing ---------- */
@@ -162,7 +197,7 @@ h2{font-family:var(--sans);font-weight:600;font-size:1.2941rem;letter-spacing:-.
   font-family:var(--display);font-size:1rem;padding:11px 12px;width:100%;
   font-variant-numeric:tabular-nums;-moz-appearance:textfield;
 }
-.field input:focus{outline:none;border-color:var(--accent-line);background:#171310}
+.field input:focus{outline:none;border-color:var(--accent-line);background:var(--field-focus)}
 .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .field input[type=date]{font-size:0.9412rem}
 /* iOS Safari gives date and time fields a native minimum width and height and centres their
@@ -199,7 +234,7 @@ h2{font-family:var(--sans);font-weight:600;font-size:1.2941rem;letter-spacing:-.
 .pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pick.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-bright);font-weight:600}
 .pick{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.pick-tag{font-family:var(--sans);font-size:0.6471rem;color:var(--accent);margin-top:3px;font-weight:600}
+.pick-tag{font-family:var(--sans);font-size:0.6471rem;color:var(--accent-bright);margin-top:3px;font-weight:600}
 .other{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:0.7353rem;color:var(--muted-2)}
 .other label{flex:none}
 .other input{
@@ -251,7 +286,7 @@ h2{font-family:var(--sans);font-weight:600;font-size:1.2941rem;letter-spacing:-.
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.6471rem;padding:10px;resize:vertical;margin-bottom:10px;
 }
 .sd.last span{color:var(--accent)}
-.flag{font-size:0.7647rem;margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid var(--accent-line);background:rgba(200,138,78,.09);color:var(--accent-bright);line-height:1.55}
+.flag{font-size:0.7647rem;margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid var(--accent-line);background:var(--flag-bg);color:var(--accent-bright);line-height:1.55}
 
 /* ---------- Schedule ---------- */
 .sched{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -263,7 +298,7 @@ h2{font-family:var(--sans);font-weight:600;font-size:1.2941rem;letter-spacing:-.
 
 /* ---------- Lists ---------- */
 ul.bul{list-style:none;display:flex;flex-direction:column;gap:13px}
-ul.bul li{position:relative;padding-left:22px;font-size:0.8529rem;color:#d8d1c6;line-height:1.62}
+ul.bul li{position:relative;padding-left:22px;font-size:0.8529rem;color:var(--text-2);line-height:1.62}
 ul.bul li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border:1px solid var(--accent);border-radius:50%}
 ul.warn li::before{border-color:var(--muted-2);border-radius:0}
 /* "Research use only" — on every page, under the category and above the benefits. */
@@ -275,10 +310,10 @@ ul.warn li::before{border-color:var(--muted-2);border-radius:0}
 .ruo-note b{color:var(--ink);font-weight:600}
 ul.ben{gap:28px}
 ul.ben li{color:var(--muted)}
-.ben-b{display:block;color:#e6e0d8;font-weight:500;font-size:0.9412rem;line-height:1.45}
+.ben-b{display:block;color:var(--text-strong);font-weight:500;font-size:0.9412rem;line-height:1.45}
 .ben-how{display:block;margin-top:5px;font-size:0.8235rem;line-height:1.6}
 .ben-how i{display:block;font-style:normal;font-size:0.7059rem;font-weight:600;letter-spacing:.02em;color:var(--accent-bright);margin-bottom:3px}
-p.body{font-size:0.8529rem;color:#d8d1c6;line-height:1.7}
+p.body{font-size:0.8529rem;color:var(--text-2);line-height:1.7}
 
 /* ---------- Scope ---------- */
 .scope{padding:30px 0 10px}
@@ -368,7 +403,7 @@ p.body{font-size:0.8529rem;color:#d8d1c6;line-height:1.7}
 .item-name{font-family:var(--display);font-size:1.0588rem;font-weight:400}
 .item-sub{font-size:0.7647rem;color:var(--muted);margin-top:4px;line-height:1.45}
 .item-ben{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px}
-.item-ben li{position:relative;padding-left:14px;font-size:0.7353rem;color:#d8d1c6;line-height:1.45}
+.item-ben li{position:relative;padding-left:14px;font-size:0.7353rem;color:var(--text-2);line-height:1.45}
 .item-ben li::before{content:"";position:absolute;left:1px;top:.5em;width:5px;height:5px;border:1px solid var(--accent);border-radius:50%}
 .item-cad{font-size:0.7059rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;flex:none;font-weight:500}
 .arrow{color:var(--muted-2);flex:none;margin-top:8px}
@@ -452,6 +487,18 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
 .out-hero{flex-wrap:nowrap}
 .out-unit{flex:1;min-width:0}
 .pager{border-bottom:0;padding-bottom:20px}
+/* Light theme touches that tokens alone can't make. */
+:root[data-theme="light"] .mark img{filter:invert(1) brightness(.12)}
+:root[data-theme="light"] .hero .cat,:root[data-theme="light"] .grp h2{color:color-mix(in oklab,var(--band,var(--accent)) 58%,#000)}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .mark img{filter:invert(1) brightness(.12)}
+  :root:not([data-theme="dark"]) .hero .cat,:root:not([data-theme="dark"]) .grp h2{color:color-mix(in oklab,var(--band,var(--accent)) 58%,#000)}
+}
+/* The theme button, top right. */
+.theme{grid-column:3;justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;
+  margin-right:-10px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:0.7647rem;cursor:pointer}
+.theme svg{width:20px;height:20px;flex:none}
+@media (hover:hover){.theme:hover{color:var(--ink);background:var(--panel-2)}}
 /* Numbered steps down the compound page. */
 .sh .sn{font-family:var(--brand);font-weight:300;font-size:1.65rem;line-height:1;color:var(--accent-bright);
   letter-spacing:.02em;font-variant-numeric:tabular-nums;min-width:1.6em}
@@ -495,6 +542,12 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
 @media (prefers-contrast:more){
   :root{--muted:#cfc7bb;--muted-2:#b3aa9d;--line:rgba(242,237,229,.42);--line-2:rgba(242,237,229,.6);
     --line-soft:rgba(242,237,229,.28);--accent-line:rgba(231,177,115,.8)}
+  :root[data-theme="light"]{--muted:#3A332B;--muted-2:#463F36;--line:rgba(27,23,18,.4);--line-2:rgba(27,23,18,.6);
+    --line-soft:rgba(27,23,18,.24);--accent-line:rgba(107,63,24,.85)}
+}
+@media (prefers-contrast:more) and (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--muted:#3A332B;--muted-2:#463F36;--line:rgba(27,23,18,.4);--line-2:rgba(27,23,18,.6);
+    --line-soft:rgba(27,23,18,.24);--accent-line:rgba(107,63,24,.85)}
 }
 @media (prefers-reduced-transparency:reduce){
   .bar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -609,6 +662,7 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
   <nav class="bar-in" aria-label="Guide">
     <a class="back" id="back" href="index.html" hidden><svg aria-hidden="true" width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg><span class="back-t">Compounds</span></a>
     <a class="mark" href="index.html" aria-label="AXIOM — compound guide"><img src="assets/axiom-wordmark-white.svg" alt="AXIOM" /></a>
+    <button class="theme" id="theme" type="button"></button>
   </nav>
 </header>
 
@@ -1964,6 +2018,31 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
     else if (PATHS) { e.preventDefault(); go("/"); }
     else if (location.hash) { e.preventDefault(); location.hash = ""; }
   });
+  /* Theme: Auto follows the phone or computer; Light and Dark stay as chosen on this device. */
+  (function () {
+    var btn = document.getElementById("theme"), root = document.documentElement, ORDER = ["auto", "light", "dark"];
+    var ICON = {
+      auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>',
+      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>'
+    };
+    var NAME = { auto: "Auto", light: "Light", dark: "Dark" };
+    function current() { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
+    function paint() {
+      var t = current(), next = ORDER[(ORDER.indexOf(t) + 1) % 3];
+      btn.innerHTML = ICON[t];
+      btn.setAttribute("aria-label", "Theme: " + NAME[t] + (t === "auto" ? ", following your device" : "") + ". Switch to " + NAME[next]);
+      btn.title = "Theme: " + NAME[t];
+    }
+    btn.addEventListener("click", function () {
+      var t = ORDER[(ORDER.indexOf(current()) + 1) % 3];
+      if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+      try { if (t === "auto") localStorage.removeItem("axiom-theme"); else localStorage.setItem("axiom-theme", t); } catch (e) {}
+      paint();
+    });
+    paint();
+  })();
+
   /* The skip link moves focus to the content without touching the hash, which routes pages. */
   document.querySelector(".skip").addEventListener("click", function (e) {
     e.preventDefault(); app.focus(); app.scrollIntoView();
