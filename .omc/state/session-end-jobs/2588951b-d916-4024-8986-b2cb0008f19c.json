@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "jobId": "17191774-3ac7-4405-ab4e-7ae0c397d98a",
+  "sessionId": "2588951b-d916-4024-8986-b2cb0008f19c",
+  "scopeKey": "cca0b7e45241f5f89031e12b1cb9f019e8255c2561038832d5d24283f1f14133",
+  "revision": 61,
+  "createdAt": "2026-11-05T05:08:51.798Z",
+  "updatedAt": "2026-11-05T05:09:23.639Z",
+  "producerGraceExpiresAt": "2026-11-05T05:09:21.799Z",
+  "bestEffortDeadlineAt": "2026-11-05T05:10:14.799Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "acd30f707d150d949c01694f515752119b08f3a990c61c11c82f83d4e1a62263",
+      "payloadDigest": "acd30f707d150d949c01694f515752119b08f3a990c61c11c82f83d4e1a62263",
+      "sealedAt": "2026-11-05T05:09:22.200Z",
+      "sealedBy": "recovery"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-11-05T05:08:51.815Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "895dd854260fb6586726c6cf75a90136a3c59f56c944d43e8efe738f1a6783fa",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-05T05:09:21.859Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "9108ab7a-76d8-4b56-a8dc-59a2144b395d",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:22.190Z"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "cee0fb6d4d00072e49b5306db06c80faa77c37f1f43ec2e50edc328196977a4e",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "completedAt": "2026-11-05T05:08:51.815Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "38af2c256fd274f4063465646df47678b39dca9914a6fc1f67978d54ba89fe35",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-05T05:09:22.224Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "e64a488c-7f2d-42f9-8290-73b50ebd2965",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:22.409Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "f351e59275ca6fe4725d5d4fd416ca6687b6ee8abf71098197e2412edd88354b",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-05T05:09:22.431Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "ea23ce2b-afe7-4245-9369-67f46a5f867b",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:22.640Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "9e5882508670dbf21de35d71c6313e306ffe7a75a6a7c54e05d42cfffd79b2f2",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-11-05T05:09:22.662Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "3d3f07f1-f2cf-4c5f-80ef-39479a71435a",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:22.843Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "d32c7ffba3e72bcfb9854b28cd7fdf17bda5f13e10fbb9eec01c140843adfe70",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-05T05:09:22.863Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "fd2d1e27-4216-495e-8470-566dae3a966b",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:23.029Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "054efd398defeb706eca18b0cd3051d38af66afc98e3bd5cc0459f9979b0053c",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-05T05:09:23.050Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "53908228-2869-4f19-83da-23c1b228e2e8",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:23.218Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "bf4b2cb90327e530dff30cb197d93ab9715be11afb075d57478653667f62b195",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "ended_at": "2026-11-05T05:09:22.032Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-05T05:09:23.241Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "53df12da-e121-421c-b758-0512c94c74ce",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:23.412Z"
+    },
+    "spawn-next": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "820bdcb612f4b5fe2177331fcf2ab191ff029c278bee75d695eb9de4133acf83",
+      "payload": {
+        "transcriptPath": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+        "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+        "reason": "other",
+        "input": {
+          "session_id": "2588951b-d916-4024-8986-b2cb0008f19c",
+          "transcript_path": "/Users/aeroaswar/.claude/projects/-Users-aeroaswar-Developer-axiom-storefront/2588951b-d916-4024-8986-b2cb0008f19c.jsonl",
+          "cwd": "/Users/aeroaswar/Developer/axiom/storefront",
+          "scratchpad_dir": "/private/tmp/claude-501/-Users-aeroaswar--claude-spares-spare-fEW97s/2588951b-d916-4024-8986-b2cb0008f19c/scratchpad",
+          "prompt_id": "818c1ffa-0830-4ef9-87ac-763f4651e532",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-11-05T05:09:23.434Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "3a5e5f18-c49e-41c8-8da0-e67ef38c2b9e",
+        "phase": "terminal",
+        "deadlineAt": "2026-11-05T05:09:31.803Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-11-05T05:09:23.599Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "recoverableFailure": {
+    "reason": "actions-settled",
+    "releasedAt": "2026-11-05T05:09:23.620Z",
+    "ownerNonce": "479c8f53-1f32-401d-b752-336c6e47e06f"
+  },
+  "completion": {
+    "completedAt": "2026-11-05T05:09:23.620Z",
+    "terminalDigest": "a5aa8c1063ed718bd1ae1693d6fedfe7fcae5fc00cd04263801a4d95f7675e0e",
+    "terminalRevision": 60
+  }
+}
