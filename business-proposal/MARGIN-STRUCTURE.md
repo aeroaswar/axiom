@@ -17,7 +17,7 @@ Presented in the AXIOM house design at `axiom-margin-structure.html`.
 Open it as `axiom-margin-structure.html#light` for the light (paper) theme: the price list's paper
 palette and bronze glow. Both themes carry the invoice's and price list's stone in the bottom-left
 corner, bleeding off the edges: the dark sheets their shared storefront ridge, the light sheets the
-price list's bronze etching. `AXIOM-Margin-Structure.pdf` and `AXIOM-Margin-Structure-Light.pdf` are their
+price list's bronze etching on its full-width band across the foot. `AXIOM-Margin-Structure.pdf` and `AXIOM-Margin-Structure-Light.pdf` are their
 renders (A4, scale 0.7, backgrounds on, 15 mm margins), made with
 `node business-proposal/margin-structure-pdf.cjs`, which puts the stone in the last sheet's corner.
 Per-lot data: `data/axiom-margin-structure.csv`.
