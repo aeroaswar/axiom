@@ -150,7 +150,7 @@
     a.href = 'https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent(message());
     a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    status.textContent = 'WhatsApp is opening with your request. Press send there to place it.';
+    status.textContent = 'The chat is opening with your request. Press send there to place it.';
   });
   $('[data-copy]', dialog).addEventListener('click', function () {
     if (!ready()) return;
@@ -246,7 +246,7 @@
       '<figure>' + photo(c, '(max-width: 700px) 100vw, 640px', 'fetchpriority="high"') + '</figure>' +
       '<div class="say"><h1>' + esc(c.name) + '</h1><p class="cls">' + esc(c.cls) + '</p><p class="what">For in-vitro laboratory research only.</p>' +
       '<h2 class="sr">Sizes</h2><ul class="lots">' + c.lots.map(function (l) { return '<li><span>' + esc(l[1]) + '<i>' + esc(c.as) + '</i></span>' + size(lots[l[0]], 'Add') + '</li>'; }).join('') + '</ul>' +
-      '<p class="note">You send the order on WhatsApp. AXIOM confirms the total in the chat.</p></div></div>' +
+      '<p class="note">You send the request in the chat. AXIOM confirms the total there.</p></div></div>' +
       '<div class="wrap facts"><section class="split"><h2>Status</h2><div><p>Research Use Only. Supplied for in-vitro laboratory research. Not a medicine, food, cosmetic or supplement, and not for human or veterinary use.' + (c.regulated ? ' This compound is regulated as a medicine in some countries; buyers are responsible for the legality of import, possession and handling.' : '') + '</p><dl>' + fact('Status', 'Research Use Only') + fact('Supplied for', 'In-vitro laboratory research') + (c.regulated ? fact('Regulation', 'Regulated in some countries') : '') + '</dl></div></section>' +
       '<section class="split"><h2>Handling</h2><div><p>' + esc(c.handling) + '</p><p class="note">Laboratory handling for in-vitro work. It is not usage guidance.</p></div></section>' +
       '<section class="split"><h2>Verification</h2><div><p>Every lot is analysed by HPLC / MS for identity and purity before it is listed. <a href="#/standard">Read the standard</a></p><dl>' + fact('Purity method', 'HPLC / MS') + fact('Threshold held', '≥ 98%') + '</dl></div></section>' +
@@ -259,7 +259,7 @@
       statement('HPLC / MS on every lot', 'Every peptide lot is analysed by high-performance liquid chromatography and mass spectrometry to confirm identity and a purity at or above ≥ 98%. A lot that does not meet the threshold is not listed.', '<p class="figure">≥ 98%<span>Purity threshold</span></p>') +
       statement('Coded by lot', 'Every unit carries its lot code, so the compound, the method, the purity figure and the date of analysis trace back to one lot.') +
       statement('Cold chain', 'Lots are stored and dispatched temperature-managed, in protective, tamper-evident packaging, with the lot code on every unit.') +
-      statement('A direct line', 'One team answers handling questions before and after an order, on WhatsApp, in working hours.') +
+      statement('A direct line', 'One team answers handling questions before and after a request, in one chat, in working hours.') +
       '<h2 class="mid">What AXIOM supplies, and to whom</h2>' +
       statement('Research Use Only', 'Peptides are intended exclusively for in-vitro laboratory and scientific research. They are not drugs, food, cosmetics or supplements, and not for human or veterinary consumption, diagnosis or treatment.') +
       statement('No usage guidance', 'AXIOM does not provide, store or generate dosing, administration or usage guidance of any kind. The catalogue describes identity, handling and verification only.') +
@@ -270,11 +270,11 @@
       ['What purity does AXIOM hold?', 'Every peptide lot is analysed by HPLC / MS to confirm identity and a purity at or above ≥ 98%. A lot that does not meet the threshold is not listed.'],
       ['Are any products consumer products?', 'No. Peptides are supplied strictly for in-vitro laboratory research and are not for human or veterinary consumption, diagnosis or treatment.'],
       ['Does AXIOM provide usage guidance?', 'No. AXIOM does not provide dosing, administration or usage guidance of any kind, in any channel. The catalogue describes identity, handling and verification only.']];
-    return head('Questions', 'What researchers ask before the first order.') + '<div class="wrap facts">' + qa.map(function (x) { return statement(x[0], x[1]); }).join('') + '</div>';
+    return head('Questions', 'What researchers ask before the first request.') + '<div class="wrap facts">' + qa.map(function (x) { return statement(x[0], x[1]); }).join('') + '</div>';
   }
   function contact() {
-    return head('Contact', 'One team, one line. Orders and questions go to the same WhatsApp chat.') + '<div class="wrap facts"><section class="split"><h2>WhatsApp</h2><div><p class="big"><a href="https://wa.me/' + DATA.whatsapp + '" target="_blank" rel="noopener">+62 812 857 3396</a></p><p>Monday to Saturday · working hours</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '">' + icon('i-wa') + 'Message on WhatsApp</a></div></section>' +
-      '<section class="split"><h2>Orders</h2><div><p>Choose a product and its size, then order on WhatsApp. The message names what you chose, and AXIOM confirms the rest in the chat.</p><a class="link" href="#/catalogue">Catalogue</a></div></section></div>';
+    return head('Contact', 'One team, one line. Requests and questions go to the same chat.') + '<div class="wrap facts"><section class="split"><h2>Chat</h2><div><p class="big"><a href="https://wa.me/' + DATA.whatsapp + '" target="_blank" rel="noopener">+62 812 857 3396</a></p><p>Monday to Saturday · working hours</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + DATA.whatsapp + '">' + icon('i-wa') + 'Send a message</a></div></section>' +
+      '<section class="split"><h2>Requests</h2><div><p>Choose a product and its size, then send the request in the chat. The message names what you chose, and AXIOM confirms the rest there.</p><a class="link" href="#/catalogue">Catalogue</a></div></section></div>';
   }
 
   // ---------- routes ----------
