@@ -28,6 +28,7 @@ Rebuilt on 2026-12-01 around one page per compound and an order that stays with 
 | `build.py` | Writes `index.html` and `data.js` from the above, the price list and the dosage guide |
 | `guide.py`, `pricelist.py` | The dosage guide's facts without doses; the price list check |
 | `hero_photo.py`, `card_photos.py` | The hero scene; the 640px photographs. Run after changing a photograph and commit the output |
+| `tools/icons.py` | The tab, home-screen and Add to Dock icons, from the notched-X logo mark. Run after the mark changes and commit the output |
 | `verify_stone.py` | Every compound has its own photograph |
 | `package.py` | `AXIOM-storefront.html` (one file, about 17 MB) and the deployable ZIP |
 | `artifact.py` | Stages `artifact/site` for the Claude Artifact |
@@ -51,7 +52,7 @@ If the port is already serving this project, reuse it. Verify a real HTTP respon
 
 ## Claude Artifact
 
-The storefront is published as a private Claude Artifact: https://claude.ai/artifact/XGKwxNkWwM2qR41G74qdiv. Republish it after changes: build, `python3 artifact.py`, then publish `artifact/site/index.html` to that URL with `root` set to `artifact/site` and the changed files from `artifact/publish.json` (147 files in all, one publish). Files left out are kept.
+The storefront is published as a private Claude Artifact: https://claude.ai/artifact/XGKwxNkWwM2qR41G74qdiv. Republish it after changes: build, `python3 artifact.py`, then publish `artifact/site/index.html` to that URL with `root` set to `artifact/site` and the changed files from `artifact/publish.json` (152 files in all, one publish). Files left out are kept.
 
 ## Not verified
 

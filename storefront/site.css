@@ -1,7 +1,7 @@
 /* AXIOM storefront. Quiet (storefront/design.md): one light, ink type, bronze only where something can be acted on,
    44px targets, press feedback and slow fades. Sizes 12 14 16 20 24 32 in rem, plus display. Space 8 16 24 32 48 72. */
 @font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:url(assets/font-c940764593.woff2) format("woff2")}
-:root{--paper:#efeee8;--stone:#e5dcd1;--raise:#f7f5ef;--ink:#1b1b16;--muted:#57524a;--line:#1b1b161f;--line-2:#1b1b1640;--bronze:#7a5a35;--pad:clamp(22px,5vw,72px);--gap:clamp(32px,5vw,72px);--sec:clamp(56px,7vw,104px);--split:minmax(0,1fr) minmax(0,2.2fr);--bar:72px}
+:root{--paper:#efeee8;--stone:#e5dcd1;--raise:#f7f5ef;--ink:#1b1b16;--muted:#57524a;--line:#1b1b161f;--line-2:#1b1b1640;--bronze:#7a5a35;--alert:#a2271c;--pad:clamp(22px,5vw,72px);--gap:clamp(32px,5vw,72px);--sec:clamp(56px,7vw,104px);--split:minmax(0,1fr) minmax(0,2.2fr);--bar:72px}
 *,*:before,*:after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
@@ -173,7 +173,6 @@ body:not([data-view=home]) .bar{background:radial-gradient(52% 40vh at 82% calc(
 .mid{font-size:clamp(2rem,3.4vw,2.75rem);letter-spacing:-.035em;padding:var(--sec) 0 clamp(24px,3vw,40px);border-top:1px solid var(--line)}
 .figure{font-size:2rem;letter-spacing:-.02em}
 .figure span{display:block;font-size:.875rem;letter-spacing:0;color:var(--muted)}
-.big{font-size:1.5rem;letter-spacing:-.02em}
 
 /* Order */
 .basket{position:fixed;inset:auto 0 0;z-index:30;background:var(--raise);border-top:1px solid var(--line-2);padding-bottom:env(safe-area-inset-bottom,0)}
@@ -210,19 +209,19 @@ dialog .empty b{display:block;margin-bottom:4px;font-weight:500;color:var(--ink)
 .field ::placeholder{color:var(--muted);opacity:1}
 .field :focus-visible{outline:0}
 .field:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
-.field:has([aria-invalid=true]){box-shadow:inset 3px 0 0 var(--ink)}
-.field:has([aria-invalid=true]):focus-within{box-shadow:inset 0 0 0 2px var(--ink),inset 5px 0 0 var(--ink)}
-.field .err{grid-column:2;margin:-6px 16px 14px 0}
+.field:has([aria-invalid=true]){background:color-mix(in srgb,var(--alert) 7%,var(--raise))}
+.field:has([aria-invalid=true]) label{color:var(--alert)}
+.field .err{grid-column:1/-1;margin:-6px 16px 14px}
 @container (max-width:18rem){.field{grid-template-columns:minmax(0,1fr)}.field label{padding-bottom:0}.field input,.field textarea{padding-left:16px}.field .err{grid-column:1;margin-left:16px}}
-.err{font-size:.875rem;font-weight:500;margin-top:8px}
-.err:before{content:"! ";font-weight:600}
+.err{font-size:.875rem;color:var(--alert);margin-top:8px}
+.req{color:var(--alert);margin-left:2px}
+.field .req{display:none}
+.field:has([aria-invalid=true]) .req{display:inline}
 dialog form>footer{padding:16px 32px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--paper) 90%,transparent)}
 .check{display:flex;align-items:center;gap:12px;min-height:2.75rem;margin-bottom:8px;font-size:.875rem}
 .check input{width:1.375rem;height:1.375rem;margin:0;accent-color:var(--ink);flex:none}
 .check label{flex:1;padding:10px 0}
 form>footer .err{margin:0 0 10px}
-.details .note{margin-top:16px;line-height:1.5}
-.details .copy{margin-top:4px;font-size:.875rem}
 .status:not(:empty){margin-top:12px;font-size:.875rem;font-weight:500}
 
 /* Footer */
