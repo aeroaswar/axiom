@@ -272,8 +272,7 @@
   function faq() {
     var qa = [['How are peptide lots stored and handled?', 'As laboratory practice: pens and nasal sprays are supplied as ready solutions, sealed. Store refrigerated at 2–8 °C, protected from light. Do not freeze. Do not shake.'],
       ['What purity does AXIOM hold?', 'Every peptide lot is analysed by HPLC / MS to confirm identity and a purity at or above ≥ 98%. A lot that does not meet the threshold is not listed.'],
-      ['Are any products consumer products?', 'No. Peptides are supplied strictly for in-vitro laboratory research and are not for human or veterinary consumption, diagnosis or treatment.'],
-      ['Does AXIOM provide usage guidance?', 'No. AXIOM does not provide dosing, administration or usage guidance of any kind, in any channel. The catalogue describes identity, handling and verification only.']];
+      ['Are any products consumer products?', 'No. Peptides are supplied strictly for in-vitro laboratory research and are not for human or veterinary consumption, diagnosis or treatment.']];
     return head('Questions', 'What researchers ask before the first request.') + '<div class="wrap facts">' + qa.map(function (x) { return statement(x[0], x[1]); }).join('') + '</div>';
   }
   function contact() {
