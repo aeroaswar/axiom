@@ -6,7 +6,7 @@
 <title>AXIOM — Compound Guide</title>
 <meta name="description" content="What each AXIOM compound does, how often and when to take it, how strong the evidence is, and how many doses are in your pen." />
 <meta name="theme-color" content="#070605" media="(prefers-color-scheme: dark)" />
-<meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#F2EDE5" media="(prefers-color-scheme: light)" />
 <meta name="color-scheme" content="dark light" />
 <meta name="robots" content="noindex" />
 <link rel="canonical" href="https://axiom-guide-weld.vercel.app/" />
@@ -48,7 +48,7 @@
   --panel:#0d0b09; --panel-2:#131010;
   --text-2:#d8d1c6; --text-strong:#e6e0d8; --sel-ink:#0a0704; --field-focus:#171310;
   --flag-bg:rgba(200,138,78,.09); --glow:rgba(231,177,115,.65);
-  --bg-86:rgba(7,6,5,.86); --bg-0:rgba(7,6,5,0);
+  --bg-86:rgba(7,6,5,.86); --bg-94:rgba(7,6,5,.94); --bg-0:rgba(7,6,5,0);
   --tone-ok:#7FA87F; --tone-mid:#C88A4E; --tone-open:#9c9488;
   --brand:"Jost","Century Gothic",system-ui,sans-serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
@@ -56,33 +56,37 @@
   --pad:20px; --maxw:700px;
   /* Side gutters clear the notch and rounded corners in landscape (viewport-fit=cover). */
   --pad-l:max(var(--pad),env(safe-area-inset-left)); --pad-r:max(var(--pad),env(safe-area-inset-right));
+  --glow-sheet:radial-gradient(52% 40% at 82% 8%,rgba(200,138,78,.16),transparent 60%);
+  --stone:url(assets/stone-dark.jpg); --stone-w:clamp(430px,56vw,760px); --stone-ar:650/343; --stone-o:.8;
   color-scheme:dark;
 }
 /* Light: the same warm palette on paper. Chosen by the phone's setting (Auto), or
    by the theme button, which sets data-theme on <html>. */
 :root[data-theme="light"]{
-    --bg:#F7F4EF; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
+    --bg:#F2EDE5; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
     --line:rgba(27,23,18,.14); --line-2:rgba(27,23,18,.26); --line-soft:rgba(27,23,18,.08);
-    --accent:#9A5F2C; --accent-bright:#85501F; --accent-deep:#6B3F18;
+    --accent:#8F5726; --accent-bright:#85501F; --accent-deep:#6B3F18;
     --accent-soft:rgba(154,95,44,.12); --accent-line:rgba(154,95,44,.45);
     --panel:#FFFFFF; --panel-2:#F0EBE3;
     --text-2:#3A332B; --text-strong:#241F19; --sel-ink:#FFFFFF; --field-focus:#FFFFFF;
     --flag-bg:rgba(154,95,44,.08); --glow:rgba(154,95,44,.35);
-    --bg-86:rgba(247,244,239,.86); --bg-0:rgba(247,244,239,0);
+    --bg-86:rgba(242,237,229,.86); --bg-94:rgba(242,237,229,.94); --bg-0:rgba(242,237,229,0);
     --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
+    --stone:url(assets/stone-light.jpg); --stone-w:clamp(600px,100vw,1400px); --stone-ar:1240/591; --stone-o:.5;
     color-scheme:light;
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F7F4EF; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
+    --bg:#F2EDE5; --ink:#1B1712; --muted:#5E564C; --muted-2:#6B6358;
     --line:rgba(27,23,18,.14); --line-2:rgba(27,23,18,.26); --line-soft:rgba(27,23,18,.08);
-    --accent:#9A5F2C; --accent-bright:#85501F; --accent-deep:#6B3F18;
+    --accent:#8F5726; --accent-bright:#85501F; --accent-deep:#6B3F18;
     --accent-soft:rgba(154,95,44,.12); --accent-line:rgba(154,95,44,.45);
     --panel:#FFFFFF; --panel-2:#F0EBE3;
     --text-2:#3A332B; --text-strong:#241F19; --sel-ink:#FFFFFF; --field-focus:#FFFFFF;
     --flag-bg:rgba(154,95,44,.08); --glow:rgba(154,95,44,.35);
-    --bg-86:rgba(247,244,239,.86); --bg-0:rgba(247,244,239,0);
+    --bg-86:rgba(242,237,229,.86); --bg-94:rgba(242,237,229,.94); --bg-0:rgba(242,237,229,0);
     --tone-ok:#3D7443; --tone-mid:#8A5523; --tone-open:#5E564C;
+    --stone:url(assets/stone-light.jpg); --stone-w:clamp(600px,100vw,1400px); --stone-ar:1240/591; --stone-o:.5;
     color-scheme:light;
   }
 }
@@ -96,6 +100,14 @@ body{
   background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
   -webkit-font-smoothing:antialiased;padding-bottom:calc(70px + env(safe-area-inset-bottom));
 }
+/* The stone from the price list and invoice: the bronze glow high on the right, and the
+   storefront's stone ridge in the bottom-left corner, bleeding off both edges. Dark sheets use
+   the dark ridge photograph, light sheets the same ridge etched in bronze. Both are baked
+   against their page colour, so they fade into it with no edge. Fixed: the page scrolls over it. */
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body::before{inset:0;background:var(--glow-sheet)}
+body::after{left:0;bottom:0;width:var(--stone-w);aspect-ratio:var(--stone-ar);background:var(--stone) left bottom/100% 100% no-repeat;opacity:var(--stone-o)}
+@media (prefers-contrast:more){body::before,body::after{display:none}}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--accent);color:var(--sel-ink)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
@@ -103,13 +115,14 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- Top bar ---------- */
 .bar{
-  position:sticky;top:0;z-index:20;background:var(--bg);
+  position:sticky;top:0;z-index:20;background:var(--glow-sheet) 0 0/100vw 100vh no-repeat,var(--bg);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   padding-top:env(safe-area-inset-top);
 }
 /* Scroll edge: content fades under the bar instead of meeting a hard rule. */
 .bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
   background:linear-gradient(var(--bg-86),var(--bg-0))}
+html:not(.scrolled) .bar::after{opacity:0}
 .bar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;height:56px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
 .mark{grid-column:2;display:flex;align-items:center;min-height:44px;padding:0 8px;border-radius:8px}
 .mark:focus-visible{outline-offset:2px}
@@ -518,10 +531,14 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
 /* Category chips under the search: sticky below the bar, scroll sideways. */
 /* The chip bar is solid; its scrolling edges fade into the page by overlays, so
    nothing underneath ever shows through. */
-.catbar{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;background:var(--bg);
+.catbar{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;
   margin:18px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l))}
 .catbar{border-bottom:1px solid var(--line-soft)}
 .catbar>i{display:none}
+/* Over the stone it is clear. Once it sticks under the bar, it frosts, so the list scrolls
+   under it unseen; the glow is pinned to the viewport so it lines up with the page's. */
+.catbar.stuck{background:var(--glow-sheet) fixed,var(--bg-94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.catbar:not(.stuck)::before,.catbar:not(.stuck)::after{display:none}
 .catbar::before,.catbar::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:1;pointer-events:none}
 .catbar::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
 .catbar::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
@@ -535,7 +552,7 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
 .chip:active{opacity:.6;transition-duration:0s}
 .hits{font-size:0.7647rem;color:var(--muted);margin-top:10px;min-height:1.2em}
 .grp{scroll-margin-top:calc(56px + 66px + env(safe-area-inset-top))}
-@media (prefers-reduced-transparency:reduce){.cats{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){.catbar.stuck{background:var(--bg)}.cats{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 /* Touch feedback, and the system motion setting. */
 .pick:active,.reg:active,.day:active,.item:active,.btn-cal:active,.bar .back:active,.mark:active{opacity:.6;transition-duration:0s}
@@ -2041,6 +2058,24 @@ mark{background:var(--accent-soft);color:var(--accent-bright);border-radius:3px;
       paint();
     });
     paint();
+  })();
+
+  /* The chip bar frosts only once it is stuck under the top bar, and the bar's fade edge
+     shows only once something can scroll under it. */
+  (function () {
+    var queued = false;
+    function check() {
+      queued = false;
+      var top = document.querySelector(".bar").getBoundingClientRect().bottom;
+      document.documentElement.classList.toggle("scrolled", window.scrollY > 2);
+      Array.prototype.forEach.call(document.querySelectorAll(".catbar"), function (cb) {
+        cb.classList.toggle("stuck", cb.getBoundingClientRect().top <= top + 1);
+      });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(check); } }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    new MutationObserver(queue).observe(app, { childList: true });
   })();
 
   /* The skip link moves focus to the content without touching the hash, which routes pages. */
