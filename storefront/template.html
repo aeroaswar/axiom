@@ -24,22 +24,25 @@
   <p class="ruo"><b>RUO</b> · Research Use Only. Intended exclusively for in-vitro laboratory research. Not for human or veterinary consumption, diagnosis, or treatment. No dosing or usage guidance is provided.</p>
   <p class="end"><span>© 2026 AXIOM</span><span>Documented, not promised.</span></p>
 </div></footer>
-<div class="basket" hidden><div class="wrap"><p><b data-basket-count></b><span data-basket-lines></span></p><button type="button" class="btn" data-open-order aria-haspopup="dialog">Review order</button></div></div>
+<div class="basket" hidden><div class="wrap"><p><b data-basket-count></b><span data-basket-lines></span></p><button type="button" class="btn" data-open-order aria-haspopup="dialog">Review request</button></div></div>
 <dialog id="order" aria-labelledby="order-title"><form novalidate>
-  <header><h2 id="order-title">Your order</h2><button type="button" class="icon" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"></use></svg></button></header>
+  <header><h2 id="order-title" tabindex="-1" autofocus>Your request</h2><button type="button" class="icon" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"></use></svg></button></header>
   <div class="body">
-    <p class="empty">Nothing chosen yet. Tap a size to add it.</p>
-    <ul class="lines" aria-label="Chosen"></ul><p class="err" id="err-lines" role="alert" hidden></p>
-    <h3>Your details</h3>
-    <div class="pair"><div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="err-name"><p class="err" id="err-name" hidden></p></div>
-    <div class="field"><label for="f-phone">Phone <i>optional</i></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="120"></div></div>
-    <div class="field"><label for="f-address">Address</label><textarea id="f-address" name="address" rows="2" autocomplete="street-address" maxlength="400"></textarea></div>
-    <div class="field"><label for="f-notes">Notes <i>delivery, courier, timing</i></label><textarea id="f-notes" name="notes" rows="2" maxlength="400"></textarea></div>
-    <p class="note">Your details are only used to write the WhatsApp message. They are not saved here.</p>
-    <p class="aside"><button type="button" class="link" data-copy>Copy the order instead</button><button type="button" class="link" data-clear hidden>Clear the order</button></p>
+    <div class="empty"><p><b>Nothing chosen yet.</b> Tap a size to add it.</p><a class="btn" href="#/catalogue" data-close>Open the catalogue</a></div>
+    <section class="chosen" aria-labelledby="chosen-title"><div class="sub"><h3 id="chosen-title">Chosen</h3><button type="button" class="link" data-clear aria-label="Clear the request">Clear</button></div>
+      <ul class="lines group" aria-labelledby="chosen-title"></ul><p class="err" id="err-lines" role="alert" hidden></p></section>
+    <section class="details" aria-labelledby="details-title"><div class="sub"><h3 id="details-title">Your details</h3></div>
+      <div class="group">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="err-name"><p class="err" id="err-name" hidden></p></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" placeholder="Optional"></div>
+        <div class="field"><label for="f-address">Address</label><textarea id="f-address" name="address" rows="2" autocomplete="street-address" maxlength="400"></textarea></div>
+        <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="2" maxlength="400" placeholder="Delivery, courier, timing"></textarea></div>
+      </div>
+      <p class="note">Opens WhatsApp with your request written out. Nothing you type is saved here.</p><button type="button" class="link copy" data-copy>Copy it instead</button></section>
   </div>
-  <footer><div class="check"><input type="checkbox" id="f-ruo" name="ruo" aria-describedby="err-ruo"><label for="f-ruo">I confirm this order is for research use only.</label></div><p class="err" id="err-ruo" hidden></p>
-  <button type="submit" class="btn wide"><svg aria-hidden="true"><use href="#i-wa"></use></svg>Send on WhatsApp</button><p class="status" role="status"></p></footer>
+  <footer><div class="check"><input type="checkbox" id="f-ruo" name="ruo" aria-describedby="err-ruo"><label for="f-ruo">I confirm this request is for research use only.</label></div><p class="err" id="err-ruo" hidden></p>
+  <button type="submit" class="btn wide"><svg aria-hidden="true"><use href="#i-wa"></use></svg>Send request</button>
+  <p class="status" role="status"></p></footer>
 </form></dialog>
 <script src="data.js"></script><script src="app.js"></script>
 </body></html>

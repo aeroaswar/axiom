@@ -87,8 +87,7 @@
       if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
     });
     $('.empty', dialog).hidden = n > 0;
-    $('[data-clear]', dialog).hidden = !n;
-    $('.check', dialog).hidden = !n;
+    ['.chosen', '.details', 'footer'].forEach(function (q) { $(q, dialog).hidden = !n; });
     $$('[data-count]').forEach(function (el) { el.textContent = n || ''; });
     $('.order-open').setAttribute('aria-label', n ? 'Request, ' + many(n, 'item') : 'Request, empty');
     basket.hidden = !n || dialog.open;
@@ -108,7 +107,7 @@
   dialog.addEventListener('click', function (e) {
     if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
     if (e.target.closest('.lines a')) dialog.close();
-    if (e.target.closest('[data-clear]')) { order = {}; tried = false; $$('.err', dialog).forEach(function (p) { p.hidden = true; }); set('', 0); try { localStorage.setItem(KEY, '{}'); } catch (x) {} paint(); $('[data-close]', dialog).focus(); }
+    if (e.target.closest('[data-clear]')) { order = {}; tried = false; $$('.err', dialog).forEach(function (p) { p.hidden = true; }); set('', 0); try { localStorage.setItem(KEY, '{}'); } catch (x) {} paint(); $('.empty .btn', dialog).focus(); }
   });
   dialog.addEventListener('close', paint);
   ['name', 'phone', 'address', 'notes'].forEach(function (k) { form.elements[k].addEventListener('input', function () { details[k] = this.value; if (tried) validate(); }); });
@@ -123,7 +122,7 @@
     var n = total();
     return [problem('lines', null, n ? '' : 'Choose at least one size.'),
       problem('name', form.elements.name, details.name.trim() ? '' : 'Add your name.'),
-      problem('ruo', form.elements.ruo, !n || details.ruo ? '' : 'Confirm the order is for research use only.')].filter(Boolean);
+      problem('ruo', form.elements.ruo, !n || details.ruo ? '' : 'Confirm the request is for research use only.')].filter(Boolean);
   }
   // What the client chose and typed is bold in the chat: WhatsApp reads *text* as bold. The invoice builder reads this message.
   function bold(t) { return '*' + t.replace(/\*/g, '') + '*'; }
@@ -151,11 +150,11 @@
     a.href = 'https://wa.me/' + DATA.whatsapp + '?text=' + encodeURIComponent(message());
     a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    status.textContent = 'WhatsApp is opening with your order. Press send there to place it.';
+    status.textContent = 'WhatsApp is opening with your request. Press send there to place it.';
   });
   $('[data-copy]', dialog).addEventListener('click', function () {
     if (!ready()) return;
-    function failed() { status.textContent = 'This browser did not allow copying. Use Send on WhatsApp.'; }
+    function failed() { status.textContent = 'This browser did not allow copying. Use Send request.'; }
     if (!navigator.clipboard || !navigator.clipboard.writeText) return failed();
     navigator.clipboard.writeText(message()).then(function () { status.textContent = 'Copied. Paste it into your chat with AXIOM.'; }, failed);
   });

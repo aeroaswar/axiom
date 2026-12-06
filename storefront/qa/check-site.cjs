@@ -56,7 +56,7 @@ assert.equal(await page.locator('.jump [aria-current]').textContent(),'Neuro');
 await page.locator('.row[data-slug=dihexa] h3 a').focus();await page.waitForTimeout(900);assert.ok((await page.locator('#p-neuro .look img').last().getAttribute('alt')).startsWith('Dihexa'));
 // The order: what is missing is said, then the exact message goes to WhatsApp, and details are stored nowhere.
 await page.locator('.order-open').click();await page.locator('#order .wide').click();
-assert.equal(await page.locator('#err-name').textContent(),'Add your name.');assert.equal(await page.locator('#err-ruo').textContent(),'Confirm the order is for research use only.');assert.equal(opened.length,0);
+assert.equal(await page.locator('#err-name').textContent(),'Add your name.');assert.equal(await page.locator('#err-ruo').textContent(),'Confirm the request is for research use only.');assert.equal(opened.length,0);
 await page.locator('#f-name').fill('Test Client');await page.locator('#f-phone').fill('+62 812 0000 0000');await page.locator('#f-address').fill('Line one\nLine two');await page.locator('#f-notes').fill('Courier after 3 x call');await page.locator('#f-ruo').check();
 const [chat]=await Promise.all([ctx.waitForEvent('page'),page.locator('#order .wide').click()]);await chat.waitForLoadState();
 const url=new URL(opened[0]);assert.equal(url.pathname,'/628128573396');const text=url.searchParams.get('text');
